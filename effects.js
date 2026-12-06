@@ -1,17 +1,17 @@
 // ============================================================
 //  EFFECTS — nút "Xem hiệu ứng" + cửa sổ xem thẻ nghiêng 3D / holo
-//  Dữ liệu lấy từ bảng "Hiệu Ứng" (file Hàng Instock), đã gắn sẵn vào từng
-//  lựa chọn sản phẩm dưới dạng option.effects. Cần nạp SAU core.js.
 // ============================================================
 
 extendI18N({
   vi: {
     seeEffect: 'Xem hiệu ứng',
-    effectHint: 'Rê chuột hoặc chạm và kéo trên thẻ để nghiêng và xem hiệu ứng'
+    efBack: 'Back',
+    efFront: 'Front'
   },
   en: {
     seeEffect: 'See effect',
-    effectHint: 'Move your cursor, or touch and drag the card, to tilt it and see the effect'
+    efBack: 'Back',
+    efFront: 'Front'
   }
 });
 
@@ -54,26 +54,32 @@ function efHexToRgb(h) {
 function efMix(rgb, to, t) {
   return 'rgb(' + rgb.map(function (v, i) { return Math.round(v + (to[i] - v) * t); }).join(',') + ')';
 }
-// Từ 1 màu gốc sinh ra 4 sắc độ để tạo dải ánh kim loại
-function efFoilVars(color) {
+// Từ 1 màu gốc sinh ra 4 sắc độ để tạo dải ánh kim loại.
+// color có thể là "#FFAA00", "bac", hoặc "holo bac" / "holo vang" (khung bạc/vàng có ánh holo).
+function efParseFoil(color) {
+  let c = String(color || '').trim().toLowerCase();
+  const holo = /^holo\b/.test(c);
+  if (holo) c = c.replace(/^holo\s*/, '').trim();
   let hex = EF_COLOR_NAMES.bac;
-  const c = String(color || '').trim().toLowerCase();
   if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/.test(c)) hex = c;
   else if (EF_COLOR_NAMES[c]) hex = EF_COLOR_NAMES[c];
   const rgb = efHexToRgb(hex);
   return {
-    '--f1': efMix(rgb, [0, 0, 0], 0.5),
-    '--f2': hex,
-    '--f3': efMix(rgb, [255, 255, 255], 0.75),
-    '--f4': efMix(rgb, [0, 0, 0], 0.2)
+    holo: holo,
+    vars: {
+      '--f1': efMix(rgb, [0, 0, 0], 0.5),
+      '--f2': hex,
+      '--f3': efMix(rgb, [255, 255, 255], 0.75),
+      '--f4': efMix(rgb, [0, 0, 0], 0.2)
+    }
   };
 }
 
 // ---------- CÁC LỚP HIỆU ỨNG THEO LOẠI ----------
 const EF_LAYERS = {
   gloss:  ['sheen', 'glare'],                          // R: bóng loáng
-  stripe: ['stripe', 'stripe2', 'glare'],              // R - Holo sọc
-  foil:   ['stripe', 'stripe2', 'glare', 'stamp'],     // SR: holo sọc + dập nhũ
+  stripe: ['stripe', 'glare'],                         // R - Holo sọc
+  foil:   ['stripe', 'glare', 'stamp'],                // SR: holo sọc + dập nhũ
   snow:   ['flake', 'flake2', 'glare'],                // SP - Hoa tuyết
   mirror: ['shards', 'glare']                          // SP - Gương vỡ
 };
@@ -96,54 +102,74 @@ function efApplyStamp(el, url) {
   probe.src = url;
 }
 
-// ---------- GƯƠNG VỠ: nhiều mảnh nhỏ, mỗi mảnh sáng lên ở một góc nghiêng ----------
+// ---------- GƯƠNG VỠ: nhiều tam giác nhỏ, mỗi mảnh là dải gradient 7 màu ----------
+const EF_SPECTRUM = ['#ff3b3b', '#ff9a1f', '#ffee3a', '#35ff6b', '#2fe6ff', '#3a64ff', '#a043ff'];
+
 function efBuildShards(host) {
-  let seed = 23;
+  let seed = 31;
   function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
 
-  const C = 8, R = 13, P = [];
+  // 12 dải gradient 7 màu dùng chung (mỗi mảnh dùng 1 dải, hướng và pha màu khác nhau)
+  const G = [];
+  for (let g = 0; g < 12; g++) G.push({ ang: rnd() * Math.PI * 2, phase: rnd(), len: 0.55 + rnd() * 0.5 });
+  let defs = '<defs>';
+  G.forEach(function (g, n) {
+    defs += '<linearGradient id="efg' + n + '" spreadMethod="repeat">' + EF_SPECTRUM.map(function (c, k) {
+      return '<stop offset="' + (k / 6).toFixed(3) + '" stop-color="' + c + '"/>';
+    }).join('') + '</linearGradient>';
+  });
+  defs += '</defs>';
+
+  // lưới lệch ngẫu nhiên, chia thành tam giác; bỏ trống một phần để có nền tối xen kẽ
+  const C = 12, R = 19, P = [];
   let i, j;
   for (j = 0; j <= R; j++) {
     P[j] = [];
     for (i = 0; i <= C; i++) {
-      const onEdgeX = (i === 0 || i === C), onEdgeY = (j === 0 || j === R);
+      const eX = (i === 0 || i === C), eY = (j === 0 || j === R);
       P[j][i] = [
-        i * 100 / C + (onEdgeX ? 0 : (rnd() - 0.5) * (100 / C) * 0.9),
-        j * 100 / R + (onEdgeY ? 0 : (rnd() - 0.5) * (100 / R) * 0.9)
+        i * 100 / C + (eX ? 0 : (rnd() - 0.5) * (100 / C) * 1.15),
+        j * 100 / R + (eY ? 0 : (rnd() - 0.5) * (100 / R) * 1.15)
       ];
     }
   }
-
   const F = [];
   for (j = 0; j < R; j++) {
     for (i = 0; i < C; i++) {
       const a = P[j][i], b = P[j][i + 1], c = P[j + 1][i + 1], d = P[j + 1][i];
       const tris = rnd() > 0.5 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]];
       tris.forEach(function (t) {
-        if (rnd() < 0.12) return;   // bỏ trống vài mảnh cho tự nhiên
-        const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
-        F.push({
-          pts: t,
-          dx: rnd() * 2 - 1, dy: rnd() * 2 - 1,                      // hướng "pháp tuyến" của mảnh
-          hue: 20 + cy * 2 + cx * 0.9 + (rnd() - 0.5) * 90,         // cam ở trên, lục ở giữa, lam ở dưới
-          l: 46 + rnd() * 20
-        });
+        if (rnd() < 0.3) return;
+        F.push({ pts: t, dx: rnd() * 2 - 1, dy: rnd() * 2 - 1, g: Math.floor(rnd() * G.length) });
       });
     }
   }
 
-  host.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + F.map(function (f) {
-    return '<polygon points="' + f.pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="transparent"/>';
+  host.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + defs + F.map(function (f) {
+    return '<polygon points="' + f.pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="url(#efg' + f.g + ')" fill-opacity="0"/>';
   }).join('') + '</svg>';
 
   const polys = host.querySelectorAll('polygon');
+  const grads = [];
+  G.forEach(function (_, n) { grads.push(host.querySelector('#efg' + n)); });
+
   return function (c) {
-    for (let n = 0; n < polys.length; n++) {
-      const f = F[n], dx = c.tx - f.dx, dy = c.ty - f.dy;
-      const m = Math.exp(-(dx * dx + dy * dy) * 4.6);
-      const hue = (f.hue + c.tx * 60 + c.ty * 30) % 360;
-      polys[n].setAttribute('fill', 'hsl(' + hue.toFixed(0) + ' 95% ' + f.l.toFixed(0) + '%)');
-      polys[n].setAttribute('fill-opacity', (EF_HOLO * (0.04 + c.o * 0.9 * m)).toFixed(3));
+    // dải màu trong mỗi mảnh trượt theo góc nghiêng
+    const shift = c.tx * 0.5 + c.ty * 0.3;
+    for (let n = 0; n < G.length; n++) {
+      const g = G[n], co = Math.cos(g.ang), si = Math.sin(g.ang);
+      const x1 = 0.5 - co * g.len / 2 + (g.phase + shift) * co;
+      const y1 = 0.5 - si * g.len / 2 + (g.phase + shift) * si;
+      grads[n].setAttribute('x1', x1.toFixed(3));
+      grads[n].setAttribute('y1', y1.toFixed(3));
+      grads[n].setAttribute('x2', (x1 + co * g.len).toFixed(3));
+      grads[n].setAttribute('y2', (y1 + si * g.len).toFixed(3));
+    }
+    // mỗi mảnh chỉ sáng ở một vùng góc nghiêng
+    for (let k = 0; k < polys.length; k++) {
+      const f = F[k], dx = c.tx - f.dx, dy = c.ty - f.dy;
+      const m = Math.exp(-(dx * dx + dy * dy) * 4.2);
+      polys[k].setAttribute('fill-opacity', (EF_HOLO * (0.08 + c.o * 1.0 * m)).toFixed(3));
     }
   };
 }
@@ -223,7 +249,7 @@ function efBuildCard(host, eff, fallbackImg) {
   const stage = document.createElement('div');
   stage.className = 'ef-stage';
   const art = document.createElement('div');
-  art.className = 'ef-art ef-' + eff.kind;
+  art.className = 'ef-art ef-k-' + eff.kind;
 
   const img = new Image();
   img.alt = '';
@@ -245,8 +271,9 @@ function efBuildCard(host, eff, fallbackImg) {
   });
 
   if (eff.kind === 'foil') {
-    const v = efFoilVars(eff.color);
-    Object.keys(v).forEach(function (k) { art.style.setProperty(k, v[k]); });
+    const fo = efParseFoil(eff.color);
+    Object.keys(fo.vars).forEach(function (k) { art.style.setProperty(k, fo.vars[k]); });
+    if (fo.holo) art.classList.add('ef-holofoil');
   }
 
   stage.appendChild(art);
@@ -257,7 +284,8 @@ function efBuildCard(host, eff, fallbackImg) {
 }
 
 // ---------- CỬA SỔ XEM HIỆU ỨNG ----------
-const efViewer = { groups: [], idx: 0, cleanup: null, fallbackImg: '' };
+// Chỉ hiện thẻ, các nút chọn hạng (R / SR / SP) và nút Back (xem mặt sau thẻ)
+const efViewer = { groups: [], idx: 0, side: 'front', cleanup: null, fallbackImg: '' };
 
 function openEffectViewer() {
   const prod = productsData[currentSelectedProdIdx];
@@ -269,10 +297,6 @@ function openEffectViewer() {
     .map(function (r) { return list.find(function (e) { return e.rank === r; }); })
     .filter(Boolean);
   efViewer.fallbackImg = (prod.images && prod.images[0]) || '';
-
-  const opt = defaultOptions(prod)[selectedOptionIndex];
-  const optText = (opt && opt.optionName && opt.optionName !== 'Mặc định') ? ' · ' + optLabel(opt.optionName) : '';
-  document.getElementById('efTitle').textContent = pName(prod) + optText;
 
   // chỉ hiện nút chọn hạng khi lựa chọn có nhiều hơn 1 hạng (chỉ ghi R, SR, SP)
   const tabs = document.getElementById('efRankTabs');
@@ -291,10 +315,44 @@ function openEffectViewer() {
 }
 
 function efShowRank(i) {
-  if (efViewer.cleanup) efViewer.cleanup();
   efViewer.idx = i;
-  efViewer.cleanup = efBuildCard(document.getElementById('efHost'), efViewer.groups[i], efViewer.fallbackImg);
-  document.querySelectorAll('#efRankTabs .ef-tab').forEach(function (b, n) { b.classList.toggle('active', n === i); });
+  efViewer.side = 'front';
+  efRender(false);
+}
+
+// Lật giữa mặt trước và mặt sau của thẻ
+function efToggleSide() {
+  efViewer.side = efViewer.side === 'front' ? 'back' : 'front';
+  efRender(true);
+}
+
+function efRender(animate) {
+  const g = efViewer.groups[efViewer.idx];
+  if (!g) return;
+  const showBack = efViewer.side === 'back' && g.back && g.back.image;
+  // mặt sau không có khung dập nhũ
+  const eff = showBack ? { kind: g.back.kind || 'gloss', image: g.back.image, frame: '', color: '' } : g;
+  const host = document.getElementById('efHost');
+
+  function build() {
+    if (efViewer.cleanup) efViewer.cleanup();
+    efViewer.cleanup = efBuildCard(host, eff, efViewer.fallbackImg);
+    if (animate && host.firstChild) host.firstChild.classList.add('ef-flipin');
+  }
+  if (animate && host.firstChild) {
+    host.firstChild.classList.add('ef-flipout');
+    setTimeout(build, 180);
+  } else {
+    build();
+  }
+
+  // cập nhật các nút
+  document.querySelectorAll('#efRankTabs .ef-tab').forEach(function (b, n) { b.classList.toggle('active', n === efViewer.idx); });
+  const backBtn = document.getElementById('efBackBtn');
+  const hasBack = !!(g.back && g.back.image);
+  backBtn.style.display = hasBack ? '' : 'none';
+  backBtn.textContent = t(showBack ? 'efFront' : 'efBack');
+  backBtn.classList.toggle('active', !!showBack);
 }
 
 function closeEffectViewer() {
