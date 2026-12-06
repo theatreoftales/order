@@ -360,7 +360,7 @@ function filterProducts() {
 
 // ---------- CHI TIẾT SẢN PHẨM ----------
 function defaultOptions(prod) {
-  return (prod.options && prod.options.length > 0) ? prod.options : [{ optionName: "Mặc định", price: prod.price, stock: prod.stock || 9999 }];
+  return (prod.options && prod.options.length > 0) ? prod.options : [{ optionName: "Mặc định", price: prod.price, stock: prod.stock || 9999, effects: prod.effects || [] }];
 }
 
 function openProductDetail(prodIdx) {
@@ -389,6 +389,7 @@ function openProductDetail(prodIdx) {
       </div>`;
   }).join('');
   updateSelectedOptionPrice(optionsToRender[0]);
+  if (typeof updateEffectButton === 'function') updateEffectButton();
 
   const qtyInput = document.getElementById('selectedQty');
   qtyInput.type = "number";
@@ -415,6 +416,7 @@ function selectOption(oIdx) {
   const prod = productsData[currentSelectedProdIdx];
   const selectedOpt = defaultOptions(prod)[oIdx];
   updateSelectedOptionPrice(selectedOpt);
+  if (typeof updateEffectButton === 'function') updateEffectButton();
 
   document.querySelectorAll('.option-pill-btn').forEach((p, idx) => {
     if (idx === oIdx) p.classList.add('active');
