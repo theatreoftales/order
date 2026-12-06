@@ -1150,6 +1150,91 @@
     .receipt-footer-text { font-size: 10px; text-align: center; line-height: 1.4; margin-top: 10px; font-style: italic; }
     .ticket-action-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
 
+  
+    /* ===================== XEM HIỆU ỨNG (R / SR / SP) ===================== */
+    .options-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
+    .options-title-row .options-title { margin-bottom: 0; }
+    .btn-see-effect { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #050c1a; border: 1.5px solid #050c1a; border-radius: 50px; padding: 4px 13px; line-height: 1.3; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; transition: 0.2s; }
+    .btn-see-effect::before { content: "✦"; font-size: 12px; }
+    .btn-see-effect:hover { background: #050c1a; color: #fff; }
+
+    /* cửa sổ xem: không có hộp nền, chỉ thẻ + nút */
+    .ef-overlay { background: rgba(5,12,26,.82); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+    .ef-modal { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+    .ef-close { position: fixed; top: 14px; right: 16px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; z-index: 2; }
+    .ef-close svg { width: 14px; height: 14px; }
+    .ef-controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .ef-rank-tabs { gap: 8px; }
+    .ef-tab { border: 1.5px solid #fff; background: transparent; color: #fff; border-radius: 50px; padding: 6px 20px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; transition: .2s; }
+    .ef-tab.active { background: #fff; color: #050c1a; }
+    .ef-stage { perspective: 700px; padding: 8px; touch-action: none; cursor: grab; }
+    .ef-stage.ef-flipout { animation: ef-flipout .18s ease-in forwards; }
+    .ef-stage.ef-flipin { animation: ef-flipin .28s ease-out; }
+    @keyframes ef-flipout { to { transform: rotateY(90deg); } }
+    @keyframes ef-flipin { from { transform: rotateY(-90deg); } to { transform: rotateY(0); } }
+    .ef-art {
+      --tilt: 14; --holo: .85;
+      position: relative; width: min(100%, 280px); margin: 0 auto; aspect-ratio: var(--ar, 246 / 380);
+      border-radius: 12px; overflow: hidden; background: #000; transform-style: preserve-3d; will-change: transform;
+      transform: rotateX(calc(var(--ty, 0) * var(--tilt) * -1deg)) rotateY(calc(var(--tx, 0) * var(--tilt) * 1deg)) scale(calc(1 + var(--o, 0) * .05));
+      box-shadow: calc(var(--tx, 0) * -14px) calc(var(--ty, 0) * -14px + 10px + var(--o, 0) * 10px) calc(14px + var(--o, 0) * 18px) rgba(0,0,0,.55);
+    }
+    .ef-art img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; transform: scale(1.06) translate(calc(var(--tx, 0) * -1.6%), calc(var(--ty, 0) * -1.6%)); }
+    .ef-fx { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--o, 0) * var(--holo)); }
+    .ef-glare { mix-blend-mode: soft-light; opacity: calc(var(--o, 0) * .85); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.7), rgba(255,255,255,.12) 38%, transparent 62%); }
+
+    /* R: bóng loáng */
+    .ef-k-gloss .ef-sheen { opacity: calc(.35 + var(--o, 0) * .65); mix-blend-mode: soft-light; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.3) 47%, rgba(255,255,255,.06) 55%, transparent 68%); background-size: 300% 300%; background-position: var(--bx, 50%) var(--by, 50%); }
+    .ef-k-gloss .ef-glare { mix-blend-mode: screen; opacity: calc(var(--o, 0) * .9); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.5), rgba(255,255,255,0) 45%); }
+
+    /* Holo sọc (R - Holo sọc và SR): các dải cầu vồng chéo, không có sọc xám xen giữa */
+    .ef-stripe { inset: -60%; mix-blend-mode: screen; background: repeating-linear-gradient(122deg, transparent 0, transparent 46px, #ff2d55 52px, #ff9f1c 58px, #fff25c 63px, #43ff8f 68px, #2fd6ff 73px, #4b6bff 78px, #b24bff 83px, transparent 90px, transparent 150px); filter: saturate(1.2); transform: translate(calc(var(--tx, 0) * 16%), calc(var(--ty, 0) * 16%)); }
+
+    /* SR: dập nhũ (hình lấy từ PNG khung, màu kim loại do web tô) */
+    .ef-stamp { opacity: 1; visibility: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255 255 255 / calc(var(--o, 0) * .95)) 0, rgba(255 255 255 / 0) 30%), linear-gradient(118deg, var(--f1) 0%, var(--f2) 18%, var(--f3) 34%, var(--f2) 50%, var(--f4) 66%, var(--f1) 82%, var(--f3) 100%);
+      background-size: 100% 100%, 320% 320%; background-position: 0 0, var(--bx, 50%) var(--by, 50%);
+      transform: translate(calc(var(--tx, 0) * -3px), calc(var(--ty, 0) * -3px));
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,.55)) drop-shadow(0 0 3px rgba(255,255,255,calc(var(--o, 0) * .35))); }
+    .ef-stamp.ef-ready { visibility: visible; }
+    /* SR - Holo bạc / Holo vàng: khung kim loại có ánh holo (dải màu pastel mềm, không phải holo sọc) */
+    .ef-holofoil .ef-stamp {
+      background:
+        radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255 255 255 / calc(var(--o, 0) * .9)) 0, rgba(255 255 255 / 0) 28%),
+        linear-gradient(125deg, #ff7ac8 0%, #ffd27a 16%, #7affb4 32%, #7ad4ff 48%, #b48aff 64%, #ff7ac8 80%, #ffd27a 100%),
+        linear-gradient(118deg, var(--f1) 0%, var(--f2) 18%, var(--f3) 34%, var(--f2) 50%, var(--f4) 66%, var(--f1) 82%, var(--f3) 100%);
+      background-size: 100% 100%, 260% 260%, 320% 320%;
+      background-position: 0 0, var(--bx, 50%) var(--by, 50%), calc(100% - var(--bx, 50%)) var(--by, 50%);
+      background-blend-mode: normal, overlay, normal; }
+    .ef-stamp.ef-stamp-plain { background-size: 100% 100%; background-repeat: no-repeat; background-position: 0 0; background-blend-mode: normal; filter: none; }
+
+    /* SP: holo HOA TUYẾT — mỗi ô là một chùm 10 tia cầu vồng tỏa từ tâm */
+    .ef-flake, .ef-flake2 {
+      mix-blend-mode: screen; filter: hue-rotate(calc(var(--tx, 0) * 120deg + var(--ty, 0) * 60deg)) saturate(1.5) brightness(1.35);
+      -webkit-mask-repeat: repeat; mask-repeat: repeat;
+      --px: calc(var(--tx, 0) * 10px); --py: calc(var(--ty, 0) * 10px);
+    }
+    .ef-flake {
+      background-image: conic-gradient(from 0deg at 50% 50%, #ff3b3b, #ffd23b, #3bff7a, #3be6ff, #3b5bff, #c13bff, #ff3b3b);
+      background-size: 84px 84px; background-position: var(--px) var(--py);
+      -webkit-mask-image: repeating-conic-gradient(from -2.2deg at 50% 50%, transparent 0deg, #000 2.2deg, transparent 4.4deg, transparent 36deg);
+      mask-image: repeating-conic-gradient(from -2.2deg at 50% 50%, transparent 0deg, #000 2.2deg, transparent 4.4deg, transparent 36deg);
+      -webkit-mask-size: 84px 84px; mask-size: 84px 84px; -webkit-mask-position: var(--px) var(--py); mask-position: var(--px) var(--py);
+    }
+    .ef-flake2 {
+      opacity: calc(var(--o, 0) * var(--holo) * .85);
+      background-image: conic-gradient(from 90deg at 50% 50%, #3be6ff, #3b5bff, #c13bff, #ff3b3b, #ffd23b, #3bff7a, #3be6ff);
+      background-size: 46px 46px; background-position: calc(23px + var(--px) * -1) calc(23px + var(--py) * -1);
+      -webkit-mask-image: repeating-conic-gradient(from 15.8deg at 50% 50%, transparent 0deg, #000 2.2deg, transparent 4.4deg, transparent 36deg);
+      mask-image: repeating-conic-gradient(from 15.8deg at 50% 50%, transparent 0deg, #000 2.2deg, transparent 4.4deg, transparent 36deg);
+      -webkit-mask-size: 46px 46px; mask-size: 46px 46px; -webkit-mask-position: calc(23px + var(--px) * -1) calc(23px + var(--py) * -1); mask-position: calc(23px + var(--px) * -1) calc(23px + var(--py) * -1);
+    }
+
+    /* SP: gương vỡ — các tam giác nhỏ, mỗi mảnh là dải gradient 7 màu */
+    .ef-shards { opacity: 1; mix-blend-mode: screen; }
+    .ef-shards svg { width: 100%; height: 100%; display: block; }
+    .ef-k-mirror .ef-glare { mix-blend-mode: overlay; opacity: calc(var(--o, 0) * .5); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.5), transparent 55%); }
+    @media (prefers-reduced-motion: reduce) { .ef-art { --tilt: 0 !important; } }
   </style>
 </head>
 <body>
@@ -1240,7 +1325,10 @@
             <div id="detailPrice" class="detail-price"></div>
             <div class="options-title" data-i18n="descTitle">Mô tả sản phẩm:</div>
             <div id="detailDescription" class="description-box"></div>
-            <div class="options-title" data-i18n="optionsTitle">Các lựa chọn có sẵn:</div>
+            <div class="options-title-row">
+              <div class="options-title" data-i18n="optionsTitle">Các lựa chọn có sẵn:</div>
+              <button type="button" id="btnSeeEffect" class="btn-see-effect" style="display:none;" onclick="openEffectViewer()" data-i18n="seeEffect">Xem hiệu ứng</button>
+            </div>
 
             <div id="detailOptionList" class="options-grid"></div>
 
@@ -1436,8 +1524,21 @@
   </div>
 </div>
 
+<!-- MODAL XEM HIỆU ỨNG: chỉ hiện thẻ + nút chọn hạng + nút Back -->
+<div class="modal-overlay ef-overlay" id="effectModal" onclick="if(event.target===this)closeEffectViewer()">
+  <button class="ef-close" onclick="closeEffectViewer()" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <div class="ef-modal" onclick="if(event.target===this)closeEffectViewer()">
+    <div id="efHost"></div>
+    <div class="ef-controls">
+      <div class="ef-rank-tabs" id="efRankTabs" style="display:none;"></div>
+      <button type="button" id="efBackBtn" class="ef-tab" style="display:none;" onclick="efToggleSide()">Back</button>
+    </div>
+  </div>
+</div>
+
 <script src="config.js"></script>
 <script src="core.js"></script>
+<script src="effects.js"></script>
 <script src="order.js"></script>
 <script src="keep.js"></script>
 </body>
