@@ -850,7 +850,6 @@
       padding: 15px;
       box-sizing: border-box;
     }
-    /* Đảm bảo bill có thể kéo lên/xuống khi nội dung dài hơn màn hình, kể cả khi vẫn đang căn giữa lúc bill ngắn */
     .receipt-popup-overlay > div {
       margin: auto;
     }
@@ -1152,55 +1151,90 @@
 
   
     /* ===================== XEM HIỆU ỨNG (R / SR / SP) ===================== */
-    .price-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .btn-see-effect { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #050c1a; border: 1.5px solid #050c1a; border-radius: 50px; padding: 6px 14px; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; transition: 0.2s; }
+    :root { --sw: 20px; --sg: 30%; --sa: 117deg; --pw: 5%; }   /* --sw: bề rộng 1 sọc holo, --sg: khoảng cách giữa 2 sọc, --sa: góc sọc, --pw: độ rộng mảng 7 màu của holo bạc/vàng */
+    .options-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
+    .options-title-row .options-title { margin-bottom: 0; }
+    .btn-see-effect { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #050c1a; border: 1.5px solid #050c1a; border-radius: 50px; padding: 4px 13px; line-height: 1.3; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; transition: 0.2s; }
     .btn-see-effect::before { content: "✦"; font-size: 12px; }
     .btn-see-effect:hover { background: #050c1a; color: #fff; }
-    .ef-modal { max-width: 380px !important; text-align: center; }
-    .ef-rank-tabs { justify-content: center; gap: 8px; margin: 10px 0 12px; }
-    .ef-tab { border: 1.5px solid #050c1a; background: transparent; color: #050c1a; border-radius: 50px; padding: 5px 18px; font-weight: 700; cursor: pointer; font-family: inherit; }
-    .ef-tab.active { background: #050c1a; color: #fff; }
-    .ef-hint { font-size: 12.5px; color: #666; margin: 12px 0 0; line-height: 1.5; }
+
+    .ef-overlay { background: rgba(5,12,26,.82); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+    .ef-modal { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+    .ef-close { position: fixed; top: 14px; right: 16px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; z-index: 2; }
+    .ef-close svg { width: 14px; height: 14px; }
+    .ef-controls { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .ef-rank-tabs { gap: 8px; }
+    .ef-tab { border: 1.5px solid #fff; background: transparent; color: #fff; border-radius: 50px; padding: 6px 20px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; transition: .2s; }
+    .ef-tab.active { background: #fff; color: #050c1a; }
     .ef-stage { perspective: 700px; padding: 8px; touch-action: none; cursor: grab; }
+    .ef-stage.ef-flipout { animation: ef-flipout .18s ease-in forwards; }
+    .ef-stage.ef-flipin { animation: ef-flipin .28s ease-out; }
+    @keyframes ef-flipout { to { transform: rotateY(90deg); } }
+    @keyframes ef-flipin { from { transform: rotateY(-90deg); } to { transform: rotateY(0); } }
     .ef-art {
       --tilt: 14; --holo: .85;
-      position: relative; width: min(100%, 270px); margin: 0 auto; aspect-ratio: var(--ar, 246 / 380);
+      position: relative; width: min(100%, 280px); margin: 0 auto; aspect-ratio: var(--ar, 246 / 380);
       border-radius: 12px; overflow: hidden; background: #000; transform-style: preserve-3d; will-change: transform;
       transform: rotateX(calc(var(--ty, 0) * var(--tilt) * -1deg)) rotateY(calc(var(--tx, 0) * var(--tilt) * 1deg)) scale(calc(1 + var(--o, 0) * .05));
-      box-shadow: calc(var(--tx, 0) * -14px) calc(var(--ty, 0) * -14px + 10px + var(--o, 0) * 10px) calc(14px + var(--o, 0) * 18px) rgba(5,12,26,.4);
+      box-shadow: calc(var(--tx, 0) * -14px) calc(var(--ty, 0) * -14px + 10px + var(--o, 0) * 10px) calc(14px + var(--o, 0) * 18px) rgba(0,0,0,.55);
     }
     .ef-art img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; transform: scale(1.06) translate(calc(var(--tx, 0) * -1.6%), calc(var(--ty, 0) * -1.6%)); }
     .ef-fx { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--o, 0) * var(--holo)); }
     .ef-glare { mix-blend-mode: soft-light; opacity: calc(var(--o, 0) * .85); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.7), rgba(255,255,255,.12) 38%, transparent 62%); }
 
     /* R: bóng loáng */
-    .ef-gloss .ef-sheen { opacity: calc(.35 + var(--o, 0) * .65); mix-blend-mode: soft-light; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.3) 47%, rgba(255,255,255,.06) 55%, transparent 68%); background-size: 300% 300%; background-position: var(--bx, 50%) var(--by, 50%); }
-    .ef-gloss .ef-glare { mix-blend-mode: screen; opacity: calc(var(--o, 0) * .9); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.5), rgba(255,255,255,0) 45%); }
+    .ef-k-gloss .ef-sheen { opacity: calc(.35 + var(--o, 0) * .65); mix-blend-mode: soft-light; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.3) 47%, rgba(255,255,255,.06) 55%, transparent 68%); background-size: 300% 300%; background-position: var(--bx, 50%) var(--by, 50%); }
+    .ef-k-gloss .ef-glare { mix-blend-mode: screen; opacity: calc(var(--o, 0) * .9); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.5), rgba(255,255,255,0) 45%); }
 
-    /* Holo sọc (R - Holo sọc và SR) */
-    .ef-stripe, .ef-stripe2 { inset: -60%; mix-blend-mode: screen; }
-    .ef-stripe { background: repeating-linear-gradient(122deg, transparent 0, transparent 46px, #ff2d55 52px, #ff9f1c 58px, #fff25c 63px, #43ff8f 68px, #2fd6ff 73px, #4b6bff 78px, #b24bff 83px, transparent 90px, transparent 150px); filter: saturate(1.2); transform: translate(calc(var(--tx, 0) * 16%), calc(var(--ty, 0) * 16%)); }
-    .ef-stripe2 { background: repeating-linear-gradient(122deg, transparent 0, transparent 24px, #8dffd0 25px, #9ad0ff 26.5px, #e0a8ff 28px, transparent 29.5px, transparent 61px); transform: translate(calc(var(--tx, 0) * -26%), calc(var(--ty, 0) * -26%)); opacity: calc(var(--o, 0) * var(--holo) * .75); }
+    /* Holo sọc */
+    .ef-stripe {
+      --c1: calc(50% - var(--sg) / 2); --c2: calc(50% + var(--sg) / 2);   /* vị trí 2 sọc, đối xứng quanh tâm thẻ */
+      inset: -60%; mix-blend-mode: screen; filter: saturate(1.25) blur(.4px);
+      background: linear-gradient(var(--sa), transparent calc(var(--c1) - var(--sw) / 2), #ff2d55 calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.0000), #ff9f1c calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.1667), #fff25c calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.3333), #43ff8f calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.5000), #2fd6ff calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.6667), #4b6bff calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.8333), #b24bff calc(var(--c1) - var(--sw) / 2 + var(--sw) * 1.0000), transparent calc(var(--c1) + var(--sw) / 2), transparent calc(var(--c2) - var(--sw) / 2), #ff2d55 calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.0000), #ff9f1c calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.1667), #fff25c calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.3333), #43ff8f calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.5000), #2fd6ff calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.6667), #4b6bff calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.8333), #b24bff calc(var(--c2) - var(--sw) / 2 + var(--sw) * 1.0000), transparent calc(var(--c2) + var(--sw) / 2));
+      transform: translate(calc(var(--tx, 0) * 9%), calc(var(--ty, 0) * 9%));
+    }
 
-    /* SR: dập nhũ (hình lấy từ PNG khung, màu kim loại do web tô) */
+    /* SR: dập nhũ */
     .ef-stamp { opacity: 1; visibility: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
       background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255 255 255 / calc(var(--o, 0) * .95)) 0, rgba(255 255 255 / 0) 30%), linear-gradient(118deg, var(--f1) 0%, var(--f2) 18%, var(--f3) 34%, var(--f2) 50%, var(--f4) 66%, var(--f1) 82%, var(--f3) 100%);
       background-size: 100% 100%, 320% 320%; background-position: 0 0, var(--bx, 50%) var(--by, 50%);
       transform: translate(calc(var(--tx, 0) * -3px), calc(var(--ty, 0) * -3px));
       filter: drop-shadow(0 1px 1px rgba(0,0,0,.55)) drop-shadow(0 0 3px rgba(255,255,255,calc(var(--o, 0) * .35))); }
     .ef-stamp.ef-ready { visibility: visible; }
-    .ef-stamp.ef-stamp-plain { background-size: 100% 100%; background-repeat: no-repeat; background-position: 0 0; filter: none; }
+    /* SR - Holo bạc / Holo vàng */
+    .ef-holofoil .ef-stamp {
+      background:
+        radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255 255 255 / calc(var(--o, 0) * .6)) 0, rgba(255 255 255 / 0) 20%),
+        linear-gradient(118deg, transparent calc(50% - var(--pw) * .9), rgba(255,110,140,.78) calc(50% - var(--pw) * .5), rgba(255,175,90,.78) calc(50% - var(--pw) * .333), rgba(255,236,110,.78) calc(50% - var(--pw) * .167), rgba(110,255,165,.78) 50%, rgba(90,220,255,.78) calc(50% + var(--pw) * .167), rgba(110,140,255,.78) calc(50% + var(--pw) * .333), rgba(190,120,255,.78) calc(50% + var(--pw) * .5), transparent calc(50% + var(--pw) * .9)),
+        linear-gradient(62deg, transparent calc(50% - var(--pw) * .9), rgba(255,110,140,.78) calc(50% - var(--pw) * .5), rgba(255,175,90,.78) calc(50% - var(--pw) * .333), rgba(255,236,110,.78) calc(50% - var(--pw) * .167), rgba(110,255,165,.78) 50%, rgba(90,220,255,.78) calc(50% + var(--pw) * .167), rgba(110,140,255,.78) calc(50% + var(--pw) * .333), rgba(190,120,255,.78) calc(50% + var(--pw) * .5), transparent calc(50% + var(--pw) * .9)),
+        linear-gradient(118deg, var(--f1) 0%, var(--f2) 18%, var(--f3) 34%, var(--f2) 50%, var(--f4) 66%, var(--f1) 82%, var(--f3) 100%);
+      background-size: 100% 100%, 340% 340%, 300% 300%, 320% 320%;
+      background-position: 0 0, var(--bx, 50%) var(--by, 50%), calc(100% - var(--bx, 50%)) calc(100% - var(--by, 50%)), calc(100% - var(--bx, 50%)) var(--by, 50%);
+      background-blend-mode: normal, normal, normal, normal; }
+    .ef-stamp.ef-stamp-plain { background-size: 100% 100%; background-repeat: no-repeat; background-position: 0 0; background-blend-mode: normal; filter: none; }
 
-    /* SP: hoa tuyết */
-    .ef-flake, .ef-flake2 { mix-blend-mode: screen; filter: hue-rotate(calc(var(--tx, 0) * 80deg + var(--ty, 0) * 40deg)) saturate(1.3); }
-    .ef-flake { background: repeating-conic-gradient(from 0deg at 50% 50%, #7fe9ff 0deg, transparent 4deg, transparent 30deg), repeating-conic-gradient(from 15deg at 50% 50%, #ffe27a 0deg, transparent 3.5deg, transparent 30deg); background-size: 58px 58px, 58px 58px; background-position: calc(var(--tx, 0) * 14px) calc(var(--ty, 0) * 14px), calc(29px + var(--tx, 0) * -10px) calc(29px + var(--ty, 0) * -10px); }
-    .ef-flake2 { background: repeating-conic-gradient(from 7deg at 50% 50%, #c4a8ff 0deg, transparent 3deg, transparent 20deg); background-size: 34px 34px; background-position: calc(17px + var(--tx, 0) * 18px) calc(17px + var(--ty, 0) * 18px); opacity: calc(var(--o, 0) * var(--holo) * .8); }
+    /* SP: holo HOA TUYẾT */
+    .ef-flake, .ef-flake2, .ef-flake3, .ef-flake4 {
+      mix-blend-mode: screen; filter: hue-rotate(calc(var(--tx, 0) * 50deg + var(--ty, 0) * 30deg)) saturate(1.7) brightness(1.9);
+      --px: calc(var(--tx, 0) * 10px); --py: calc(var(--ty, 0) * 10px);
+      background-image: conic-gradient(from var(--ca, 0deg) at 50% 50%, #ff3b3b, #ffd23b, #3bff7a, #3be6ff, #3b5bff, #c13bff, #ff3b3b);
+      background-size: var(--ts) var(--ts); background-position: calc(var(--so) + var(--px)) calc(var(--so) + var(--py));
+      -webkit-mask-image: repeating-conic-gradient(from calc(var(--ra) - 2.2deg) at 50% 50%, transparent 0deg, #000 2.2deg, transparent 4.4deg, transparent 36deg), radial-gradient(circle closest-side at 50% 50%, #000 0, #000 88%, transparent 100%);
+      mask-image: repeating-conic-gradient(from calc(var(--ra) - 2.2deg) at 50% 50%, transparent 0deg, #000 2.2deg, transparent 4.4deg, transparent 36deg), radial-gradient(circle closest-side at 50% 50%, #000 0, #000 88%, transparent 100%);
+      -webkit-mask-composite: source-in; mask-composite: intersect;
+      -webkit-mask-repeat: repeat; mask-repeat: repeat;
+      -webkit-mask-size: var(--ts) var(--ts); mask-size: var(--ts) var(--ts);
+      -webkit-mask-position: calc(var(--so) + var(--px)) calc(var(--so) + var(--py)); mask-position: calc(var(--so) + var(--px)) calc(var(--so) + var(--py));
+    }
+    .ef-flake  { --ts: 120px; --so: 0px;  --ra: 0deg;  --ca: 0deg;  opacity: calc(var(--o, 0) * var(--holo) * (.55 + var(--tx, 0) * .45)); }
+    .ef-flake2 { --ts: 120px; --so: 0px;  --ra: 18deg; --ca: 90deg; opacity: calc(var(--o, 0) * var(--holo) * (.55 - var(--tx, 0) * .45)); }
+    .ef-flake3 { --ts: 64px; --so: 32px; --ra: 0deg;  --ca: 180deg; opacity: calc(var(--o, 0) * var(--holo) * (.55 + var(--ty, 0) * .45)); }
+    .ef-flake4 { --ts: 64px; --so: 32px; --ra: 18deg; --ca: 270deg; opacity: calc(var(--o, 0) * var(--holo) * (.55 - var(--ty, 0) * .45)); }
 
     /* SP: gương vỡ */
-    .ef-shards { opacity: 1; mix-blend-mode: screen; }
+    .ef-shards { opacity: 1; mix-blend-mode: normal; }
     .ef-shards svg { width: 100%; height: 100%; display: block; }
-    .ef-shards polygon { stroke: rgba(255,255,255,.45); stroke-width: .5px; vector-effect: non-scaling-stroke; stroke-opacity: calc(.04 + var(--o, 0) * .3); }
-    .ef-mirror .ef-glare { mix-blend-mode: overlay; opacity: calc(var(--o, 0) * .6); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.55), transparent 55%); }
+    .ef-k-mirror .ef-glare { mix-blend-mode: overlay; opacity: calc(var(--o, 0) * .5); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.5), transparent 55%); }
     @media (prefers-reduced-motion: reduce) { .ef-art { --tilt: 0 !important; } }
   </style>
 </head>
@@ -1289,13 +1323,13 @@
           </div>
           <div class="detail-content">
             <h2 id="detailTitle" class="detail-title"></h2>
-            <div class="price-line">
-              <div id="detailPrice" class="detail-price"></div>
-              <button type="button" id="btnSeeEffect" class="btn-see-effect" style="display:none;" onclick="openEffectViewer()" data-i18n="seeEffect">Xem hiệu ứng</button>
-            </div>
+            <div id="detailPrice" class="detail-price"></div>
             <div class="options-title" data-i18n="descTitle">Mô tả sản phẩm:</div>
             <div id="detailDescription" class="description-box"></div>
-            <div class="options-title" data-i18n="optionsTitle">Các lựa chọn có sẵn:</div>
+            <div class="options-title-row">
+              <div class="options-title" data-i18n="optionsTitle">Các lựa chọn có sẵn:</div>
+              <button type="button" id="btnSeeEffect" class="btn-see-effect" style="display:none;" onclick="openEffectViewer()" data-i18n="seeEffect">Xem hiệu ứng</button>
+            </div>
 
             <div id="detailOptionList" class="options-grid"></div>
 
@@ -1331,7 +1365,7 @@
   <img id="lightboxImg" class="lightbox-img" src="" alt="Zoom">
 </div>
 
-<!-- MODAL TRA CỨU (chỉ Order) -->
+<!-- MODAL TRA CỨU -->
 <div class="modal-overlay" id="trackModal">
   <div class="modal-content">
     <button class="close-btn" onclick="closeModal('trackModal')"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -1343,7 +1377,7 @@
   </div>
 </div>
 
-<!-- MODAL GIỎ HÀNG (phần form khác nhau theo chế độ) -->
+<!-- MODAL GIỎ HÀNG -->
 <div class="modal-overlay" id="cartModal">
   <div class="modal-content">
     <button class="close-btn" onclick="closeModal('cartModal')"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -1353,7 +1387,7 @@
 
     <hr style="border:none;border-top:1px solid #dcd6d1;margin:20px 0;">
 
-    <!-- FORM ORDER: thông tin giao hàng -->
+    <!-- FORM ORDER -->
     <div class="only-order">
       <h3 style="color:#050c1a;" data-i18n="shipTitle">Thông tin giao hàng</h3>
 
@@ -1375,7 +1409,7 @@
       <textarea id="custNote" data-i18n-placeholder="phNote" placeholder="Ghi chú đơn hàng" rows="2"></textarea>
     </div>
 
-    <!-- FORM KEEP: thông tin nhận hàng -->
+    <!-- FORM KEEP -->
     <div class="only-keep">
       <h3 style="color:#050c1a;" data-i18n="pickupTitle">Thông tin nhận hàng</h3>
 
@@ -1400,7 +1434,7 @@
   </div>
 </div>
 
-<!-- MODAL CHỌN HÌNH THỨC THANH TOÁN (chỉ Keep) -->
+<!-- MODAL CHỌN HÌNH THỨC THANH TOÁN -->
 <div class="modal-overlay" id="selectPaymentModal">
   <div class="modal-content" style="text-align:center;">
     <button class="close-btn" onclick="closeModal('selectPaymentModal')"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -1414,7 +1448,7 @@
   </div>
 </div>
 
-<!-- MODAL THANH TOÁN QR (dùng chung) -->
+<!-- MODAL THANH TOÁN QR -->
 <div class="modal-overlay" id="paymentModal">
   <div class="modal-content" style="text-align:center;max-width:380px;padding:22px 18px;">
     <button class="close-btn" onclick="closeModal('paymentModal')"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -1450,7 +1484,7 @@
   </div>
 </div>
 
-<!-- MODAL VÉ SAU KHI ĐẶT (chỉ Keep) -->
+<!-- MODAL VÉ SAU KHI ĐẶT -->
 <div class="modal-overlay" id="successModal">
   <div class="modal-content ticket-bill-modal-content">
     <div class="receipt-wrapper">
@@ -1492,20 +1526,21 @@
 </div>
 
 <!-- MODAL XEM HIỆU ỨNG -->
-<div class="modal-overlay" id="effectModal" onclick="if(event.target===this)closeEffectViewer()">
-  <div class="modal-content ef-modal">
-    <button class="close-btn" onclick="closeEffectViewer()"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-    <h3 id="efTitle" style="margin:0 0 4px;color:#050c1a;padding-right:30px;"></h3>
-    <div class="ef-rank-tabs" id="efRankTabs" style="display:none;"></div>
+<div class="modal-overlay ef-overlay" id="effectModal" onclick="if(event.target===this)closeEffectViewer()">
+  <button class="ef-close" onclick="closeEffectViewer()" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <div class="ef-modal" onclick="if(event.target===this)closeEffectViewer()">
     <div id="efHost"></div>
-    <p class="ef-hint" data-i18n="effectHint">Rê chuột hoặc chạm và kéo trên thẻ để nghiêng và xem hiệu ứng</p>
+    <div class="ef-controls">
+      <div class="ef-rank-tabs" id="efRankTabs" style="display:none;"></div>
+      <button type="button" id="efBackBtn" class="ef-tab" style="display:none;" onclick="efToggleSide()">Back</button>
+    </div>
   </div>
 </div>
 
-<?!= include('JS_Config'); ?>
-<?!= include('JS_Core'); ?>
-<?!= include('JS_Effects'); ?>
-<?!= include('JS_Order'); ?>
-<?!= include('JS_Keep'); ?>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="effects.js"></script>
+<script src="order.js"></script>
+<script src="keep.js"></script>
 </body>
 </html>
