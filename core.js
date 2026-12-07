@@ -2,7 +2,6 @@
 //  CORE — phần dùng chung cho cả Order và Keep fes
 // ============================================================
 
-// Nếu content.js bị lỗi (ví dụ gõ thiếu dấu phẩy) thì dùng cấu hình an toàn: đóng cửa hàng, không để web trắng trang.
 if (typeof SITE_CONFIG === 'undefined') {
   console.error('Không đọc được content.js. Đang dùng cấu hình an toàn (cửa hàng đóng).');
   var SITE_CONFIG = {
