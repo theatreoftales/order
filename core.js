@@ -1,8 +1,17 @@
 // ============================================================
 //  CORE — phần dùng chung cho cả Order và Keep fes
-//  (API, ngôn ngữ, danh mục, chi tiết sản phẩm, lịch fes, giỏ hàng)
-//  Cần nạp SAU config.js và TRƯỚC order.js / keep.js
 // ============================================================
+
+// Nếu content.js bị lỗi (ví dụ gõ thiếu dấu phẩy) thì dùng cấu hình an toàn: đóng cửa hàng, không để web trắng trang.
+if (typeof SITE_CONFIG === 'undefined') {
+  console.error('Không đọc được content.js. Đang dùng cấu hình an toàn (cửa hàng đóng).');
+  var SITE_CONFIG = {
+    API_URL: "https://script.google.com/macros/s/AKfycbwuVELtAL3DX-Nh42mWUHWyoFKBs2GOzgYB6eR9dhScw-Eqp_w0vA340JRLuoxh0_S8/exec",
+    ORDER_OPEN: false, ORDER_PERIOD: "", ORDER_MIN_AMOUNT: 100000,
+    KEEP_OPEN: false, KEEP_PERIOD: "", KEEP_PICKUP_DATES: [],
+    SHOW_TRACKING_WHEN_CLOSED: false
+  };
+}
 
 // ---------- CHẾ ĐỘ HIỆN TẠI: 'order' | 'keep' | 'closed' ----------
 const MODE = (function () {
@@ -274,6 +283,9 @@ function callApi(action, payload) {
 
 // ---------- KHỞI TẠO ----------
 window.addEventListener('DOMContentLoaded', function () {
+  // Nội dung chỉnh trong content.js (SITE_TEXT) ghi đè lên chuỗi mặc định
+  if (typeof SITE_TEXT !== 'undefined') extendI18N(SITE_TEXT);
+
   const modeBox = document.getElementById('modeBox');
   if (modeBox) modeBox.style.display = IS_STORE_OPEN ? '' : 'none';
   const modeNote = document.getElementById('modeNote');
