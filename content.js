@@ -17,7 +17,7 @@ var SITE_CONFIG = {
   // ---------- CHẾ ĐỘ ORDER (pre-order) ----------
   // true => hiện thời gian order, nút tra cứu đơn hàng và flow mua hàng của Order
   ORDER_OPEN: false,
-  ORDER_PERIOD: "",   // thời gian pre-order hiển thị ở thanh bên
+  ORDER_PERIOD: "07/10/2026 - 20/10/2026",   // thời gian pre-order hiển thị ở thanh bên
   ORDER_MIN_AMOUNT: 100000,                  // giá trị đơn tối thiểu (VNĐ)
 
   // ---------- CHẾ ĐỘ KEEP FES ----------
