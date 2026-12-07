@@ -1,9 +1,5 @@
 // ============================================================
-//  NỘI DUNG + CẤU HÌNH WEB THEATRE OF TALES  (file duy nhất cần sửa)
-//  - Sửa file này trên GitHub là web GitHub và web Apps Script đều đổi theo,
-//    KHÔNG cần tạo phiên bản (deployment) mới bên Apps Script.
-//  - Sau khi lưu (commit) khoảng 1-2 phút là khách thấy nội dung mới.
-//  - Lưu ý: giữ đúng dấu phẩy, dấu ngoặc kép / nháy đơn. Nếu gõ sai, web tự đóng cửa hàng cho an toàn.
+//  NỘI DUNG + CẤU HÌNH
 // ============================================================
 
 // ------------------------------------------------------------
