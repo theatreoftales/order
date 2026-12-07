@@ -11,16 +11,14 @@ var SITE_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbwuVELtAL3DX-Nh42mWUHWyoFKBs2GOzgYB6eR9dhScw-Eqp_w0vA340JRLuoxh0_S8/exec",
 
   // ---------- CHẾ ĐỘ ORDER (pre-order) ----------
-  // true => hiện thời gian order, nút tra cứu đơn hàng và flow mua hàng của Order
-  ORDER_OPEN: true,
-  ORDER_PERIOD: "07/10/2026 - 20/10/2026",   // thời gian pre-order hiển thị ở thanh bên
+  ORDER_OPEN: false,
+  ORDER_PERIOD: "07/10/2026 - 20/10/2026",   // thời gian pre-order
   ORDER_MIN_AMOUNT: 100000,                  // giá trị đơn tối thiểu (VNĐ)
 
   // ---------- CHẾ ĐỘ KEEP FES ----------
-  // true => hiện thời gian nhận keep và flow mua hàng của Keep fes
   KEEP_OPEN: false,
-  KEEP_PERIOD: "",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
-  KEEP_PICKUP_DATES: ["Cofi Day 1", "Cofi Day 2"],   // các ngày pick up khách được chọn
+  KEEP_PERIOD: "",                           // thời gian nhận keep
+  KEEP_PICKUP_DATES: ["Cofi Day 1", "Cofi Day 2"],   
 
   // Khi cả ORDER_OPEN và KEEP_OPEN đều false (đóng cửa):
   // true => vẫn hiện nút Tra cứu đơn hàng cho khách đã đặt trước đó
