@@ -1,6 +1,5 @@
 // ============================================================
 //  ORDER (pre-order) — form giao hàng, thanh toán QR, tra cứu đơn hàng
-//  Chỉ chạy khi MODE === 'order'. Cần nạp SAU core.js.
 // ============================================================
 
 extendI18N({
@@ -25,7 +24,7 @@ extendI18N({
     paySuccess2: 'Nếu có gì thắc mắc, hãy nhắn tin qua fanpage <b>Theatre of Tales</b> để tụi mình hỗ trợ nhé ദ്ദി(｡•̀ ,&lt;)~✩‧₊',
     seeYou: 'Hẹn gặp lại',
     confirmOrder: 'Xác nhận đơn Hàng',
-    min100: 'Đơn hàng của bạn phải có giá trị tối thiểu 100k',
+    min100: 'Đơn hàng của bạn phải có giá trị tối thiểu {min}',
     errPhone: 'Số điện thoại không hợp lệ (10 số)!',
     errName: 'Vui lòng nhập Họ tên!',
     errEmail: 'Email không đúng định dạng!',
@@ -56,7 +55,7 @@ extendI18N({
     paySuccess2: 'If you have any questions, message our <b>Theatre of Tales</b> fanpage and we will be happy to help ദ്ദി(｡•̀ ,&lt;)~✩‧₊',
     seeYou: 'See you again',
     confirmOrder: 'Confirm order',
-    min100: 'Your order must be at least 100,000 VND',
+    min100: 'Your order must be at least {min}',
     errPhone: 'Invalid phone number (10 digits)!',
     errName: 'Please enter your full name!',
     errEmail: 'Invalid email address!',
@@ -73,7 +72,7 @@ async function submitOrderPO() {
   clearErrors();
 
   const totalCartAmount = cartTotal();
-  if (totalCartAmount < (SITE_CONFIG.ORDER_MIN_AMOUNT || 0)) return showToast(t('min100'));
+  if (totalCartAmount < (SITE_CONFIG.ORDER_MIN_AMOUNT || 0)) return showToast(t('min100', { min: money(SITE_CONFIG.ORDER_MIN_AMOUNT) }));
 
   const p = document.getElementById('custPhone').value.trim(), n = document.getElementById('custName').value.trim();
   const em = document.getElementById('custEmail').value.trim(), a = document.getElementById('custAddress').value.trim();
