@@ -1,5 +1,7 @@
 // ============================================================
 //  EFFECTS — nút "Xem hiệu ứng" + cửa sổ xem thẻ nghiêng 3D / holo
+//  Dữ liệu lấy từ bảng "Hiệu Ứng" (file Hàng Instock), đã gắn sẵn vào từng
+//  lựa chọn sản phẩm dưới dạng option.effects. Cần nạp SAU core.js.
 // ============================================================
 
 extendI18N({
@@ -78,9 +80,9 @@ function efParseFoil(color) {
 // ---------- CÁC LỚP HIỆU ỨNG THEO LOẠI ----------
 const EF_LAYERS = {
   gloss:  ['sheen', 'glare'],                          // R: bóng loáng
-  stripe: ['stripe', 'glare'],                         // R - Holo sọc
+  stripe: ['stripe', 'glare'],                         // R - Holo sọc (2 sọc song song)
   foil:   ['stripe', 'glare', 'stamp'],                // SR: holo sọc + dập nhũ
-  snow:   ['flake', 'flake2', 'glare'],                // SP - Hoa tuyết
+  snow:   ['flake', 'flake2', 'flake3', 'flake4', 'glare'],   // SP - Hoa tuyết
   mirror: ['shards', 'glare']                          // SP - Gương vỡ
 };
 
@@ -102,59 +104,50 @@ function efApplyStamp(el, url) {
   probe.src = url;
 }
 
-// ---------- GƯƠNG VỠ: nhiều tam giác nhỏ, mỗi mảnh là dải gradient 7 màu ----------
-const EF_SPECTRUM = ['#ff3b3b', '#ff9a1f', '#ffee3a', '#35ff6b', '#2fe6ff', '#3a64ff', '#a043ff'];
+// ---------- GƯƠNG VỠ: các mảnh vỡ nhỏ, thưa, rải ngẫu nhiên; mỗi lần chỉ vài mảnh sáng ----------
+// Mỗi mảnh là 1 gradient 2 màu ngẫu nhiên: đỏ-vàng, đỏ-cam, lục-vàng, lam-lục, xanh dương-lam...
+const EF_PAIRS = [
+  ['#ff3b3b', '#ffd93a'], ['#ff3b3b', '#ff8a1f'], ['#ff8a1f', '#ffe93a'], ['#35ff6b', '#ffee3a'],
+  ['#2fe6ff', '#35ff6b'], ['#2fe6ff', '#3a64ff'], ['#3a64ff', '#a043ff'], ['#a043ff', '#ff4fd8']
+];
 
+let efShardUid = 0;
 function efBuildShards(host) {
-  let seed = 31;
+  const uid = 'efg' + (efShardUid++) + '_';   // id riêng cho từng thẻ
+  let seed = 47;
   function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
 
-  // 12 dải gradient 7 màu dùng chung (mỗi mảnh dùng 1 dải, hướng và pha màu khác nhau)
   const G = [];
-  for (let g = 0; g < 12; g++) G.push({ ang: rnd() * Math.PI * 2, phase: rnd(), len: 0.55 + rnd() * 0.5 });
+  EF_PAIRS.forEach(function (pair) {
+    for (let k = 0; k < 3; k++) G.push({ pair: pair, ang: rnd() * Math.PI * 2, phase: rnd() * 0.3, len: 0.8 + rnd() * 0.5 });
+  });
   let defs = '<defs>';
   G.forEach(function (g, n) {
-    defs += '<linearGradient id="efg' + n + '" spreadMethod="repeat">' + EF_SPECTRUM.map(function (c, k) {
-      return '<stop offset="' + (k / 6).toFixed(3) + '" stop-color="' + c + '"/>';
-    }).join('') + '</linearGradient>';
+    defs += '<linearGradient id="' + uid + n + '" spreadMethod="reflect"><stop offset="0" stop-color="' + g.pair[0] + '"/><stop offset="1" stop-color="' + g.pair[1] + '"/></linearGradient>';
   });
   defs += '</defs>';
 
-  // lưới lệch ngẫu nhiên, chia thành tam giác; bỏ trống một phần để có nền tối xen kẽ
-  const C = 12, R = 19, P = [];
-  let i, j;
-  for (j = 0; j <= R; j++) {
-    P[j] = [];
-    for (i = 0; i <= C; i++) {
-      const eX = (i === 0 || i === C), eY = (j === 0 || j === R);
-      P[j][i] = [
-        i * 100 / C + (eX ? 0 : (rnd() - 0.5) * (100 / C) * 1.15),
-        j * 100 / R + (eY ? 0 : (rnd() - 0.5) * (100 / R) * 1.15)
-      ];
-    }
-  }
-  const F = [];
-  for (j = 0; j < R; j++) {
-    for (i = 0; i < C; i++) {
-      const a = P[j][i], b = P[j][i + 1], c = P[j + 1][i + 1], d = P[j + 1][i];
-      const tris = rnd() > 0.5 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]];
-      tris.forEach(function (t) {
-        if (rnd() < 0.3) return;
-        F.push({ pts: t, dx: rnd() * 2 - 1, dy: rnd() * 2 - 1, g: Math.floor(rnd() * G.length) });
-      });
-    }
+  // ~150 tam giác nhọn, kích thước nhỏ, hướng ngẫu nhiên (viewBox 100 x 154 ~ tỉ lệ thẻ)
+  const H = 154, F = [];
+  for (let k = 0; k < 170; k++) {
+    const cx = rnd() * 100, cy = rnd() * H, R = 2.2 + rnd() * 4.2, t0 = rnd() * Math.PI * 2;
+    const t1 = t0 + 2.0 + rnd() * 1.0, t2 = t0 + 4.0 + rnd() * 1.2;
+    const r1 = 0.35 + rnd() * 0.6, r2 = 0.3 + rnd() * 0.7;
+    F.push({
+      pts: [[cx + R * Math.cos(t0), cy + R * Math.sin(t0)], [cx + R * r1 * Math.cos(t1), cy + R * r1 * Math.sin(t1)], [cx + R * r2 * Math.cos(t2), cy + R * r2 * Math.sin(t2)]],
+      dx: rnd() * 2 - 1, dy: rnd() * 2 - 1, g: Math.floor(rnd() * G.length)
+    });
   }
 
-  host.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + defs + F.map(function (f) {
-    return '<polygon points="' + f.pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="url(#efg' + f.g + ')" fill-opacity="0"/>';
+  host.innerHTML = '<svg viewBox="0 0 100 154" preserveAspectRatio="none">' + defs + F.map(function (f) {
+    return '<polygon points="' + f.pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="url(#' + uid + f.g + ')" fill-opacity="0"/>';
   }).join('') + '</svg>';
 
   const polys = host.querySelectorAll('polygon');
   const grads = [];
-  G.forEach(function (_, n) { grads.push(host.querySelector('#efg' + n)); });
+  G.forEach(function (_, n) { grads.push(host.querySelector('#' + uid + n)); });
 
   return function (c) {
-    // dải màu trong mỗi mảnh trượt theo góc nghiêng
     const shift = c.tx * 0.5 + c.ty * 0.3;
     for (let n = 0; n < G.length; n++) {
       const g = G[n], co = Math.cos(g.ang), si = Math.sin(g.ang);
@@ -165,11 +158,11 @@ function efBuildShards(host) {
       grads[n].setAttribute('x2', (x1 + co * g.len).toFixed(3));
       grads[n].setAttribute('y2', (y1 + si * g.len).toFixed(3));
     }
-    // mỗi mảnh chỉ sáng ở một vùng góc nghiêng
+    // mỗi mảnh chỉ sáng ở một góc nghiêng hẹp, nên mỗi lần chỉ ~10% mảnh sáng (giống video thật)
     for (let k = 0; k < polys.length; k++) {
       const f = F[k], dx = c.tx - f.dx, dy = c.ty - f.dy;
-      const m = Math.exp(-(dx * dx + dy * dy) * 4.2);
-      polys[k].setAttribute('fill-opacity', (EF_HOLO * (0.08 + c.o * 1.0 * m)).toFixed(3));
+      const m = Math.exp(-(dx * dx + dy * dy) * 4.5);
+      polys[k].setAttribute('fill-opacity', Math.min(1, (0.14 + 0.86 * c.o) * m * (0.7 + EF_HOLO * 0.4)).toFixed(3));
     }
   };
 }
