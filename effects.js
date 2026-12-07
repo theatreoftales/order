@@ -15,10 +15,10 @@ extendI18N({
   }
 });
 
-const EF_RANK_ORDER = ['R', 'SR', 'SP'];
+const EF_RANK_ORDER = ['R', 'SR', 'SSR', 'SP'];
 const EF_HOLO = 0.85;   // độ mạnh holo (0 - 1)
 
-// ---------- LẤY HIỆU ỨNG CỦA LỰA CHỌN ĐANG CHỌN ----------
+// ---------- HIỆU ỨNG CỦA LỰA CHỌN ----------
 function currentOptionEffects() {
   if (currentSelectedProdIdx === null) return [];
   const prod = productsData[currentSelectedProdIdx];
@@ -26,6 +26,7 @@ function currentOptionEffects() {
   const opt = defaultOptions(prod)[selectedOptionIndex];
   return (opt && opt.effects) || [];
 }
+
 function updateEffectButton() {
   const btn = document.getElementById('btnSeeEffect');
   if (btn) btn.style.display = currentOptionEffects().length ? '' : 'none';
@@ -51,7 +52,6 @@ function efHexToRgb(h) {
 function efMix(rgb, to, t) {
   return 'rgb(' + rgb.map(function (v, i) { return Math.round(v + (to[i] - v) * t); }).join(',') + ')';
 }
-
 function efParseFoil(color) {
   let c = String(color || '').trim().toLowerCase();
   const holo = /^holo\b/.test(c);
@@ -77,10 +77,10 @@ const EF_LAYERS = {
   stripe: ['stripe', 'glare'],                         // R - Holo sọc (2 sọc song song)
   foil:   ['stripe', 'glare', 'stamp'],                // SR: holo sọc + dập nhũ
   snow:   ['flake', 'flake2', 'flake3', 'flake4', 'glare'],   // SP - Hoa tuyết
-  mirror: ['shards', 'glare']                          // SP - Gương vỡ
+  mirror: ['shards', 'glare'],                         // SP - Gương vỡ
+  ssr:    ['ssr']                                      // SSR
 };
 
-// Lớp nhũ
 function efApplyStamp(el, url) {
   const probe = new Image();
   probe.crossOrigin = 'anonymous';
@@ -91,7 +91,6 @@ function efApplyStamp(el, url) {
     el.classList.add('ef-ready');
   };
   probe.onerror = function () {
-    // Máy chủ ảnh không cho phép dùng làm mask: hiện PNG nguyên bản thay thế
     el.classList.add('ef-stamp-plain', 'ef-ready');
     el.style.backgroundImage = 'url("' + url + '")';
   };
@@ -99,7 +98,6 @@ function efApplyStamp(el, url) {
 }
 
 // ---------- GƯƠNG VỠ ----------
-
 const EF_PAIRS = [
   ['#ff3b3b', '#ffd93a'], ['#ff3b3b', '#ff8a1f'], ['#ff8a1f', '#ffe93a'], ['#35ff6b', '#ffee3a'],
   ['#2fe6ff', '#35ff6b'], ['#2fe6ff', '#3a64ff'], ['#3a64ff', '#a043ff'], ['#a043ff', '#ff4fd8']
@@ -159,6 +157,101 @@ function efBuildShards(host) {
   };
 }
 
+// ---------- SSR ----------
+function efHash(ix, iy, seed) {
+  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(seed, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+function efVNoise(x, y, seed) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  const a = efHash(ix, iy, seed), b = efHash(ix + 1, iy, seed), c = efHash(ix, iy + 1, seed), d = efHash(ix + 1, iy + 1, seed);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function efFbm(x, y, seed) {
+  let v = 0, a = 0.5, f = 1;
+  for (let o = 0; o < 4; o++) { v += a * efVNoise(x * f, y * f, seed + o * 17); f *= 2; a *= 0.5; }
+  return v;
+}
+
+const EF_SSR_W = 220, EF_SSR_H = 340;
+let efSsrMap = null;  
+
+function efSsrBuildMap() {
+  if (efSsrMap) return efSsrMap;
+  const W = EF_SSR_W, H = EF_SSR_H, n = W * H;
+  const h = new Float32Array(n), nx = new Float32Array(n), ny = new Float32Array(n);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const px = x / W * 2.6, py = y / H * 4.0;
+      const q1 = efFbm(px, py, 3), q2 = efFbm(px + 5.2, py + 1.3, 11);
+      h[y * W + x] = efFbm(px + 2.4 * q1, py + 2.4 * q2, 29);
+    }
+  }
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      nx[i] = Math.max(-1.3, Math.min(1.3, (h[i + 1] - h[i - 1]) * 16));
+      ny[i] = Math.max(-1.3, Math.min(1.3, (h[i + W] - h[i - W]) * 16));
+    }
+  }
+  efSsrMap = { nx: nx, ny: ny };
+  return efSsrMap;
+}
+
+function efBuildSSR(canvas, frameUrl) {
+  const W = EF_SSR_W, H = EF_SSR_H;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(W, H);
+  const data = img.data;
+  const map = efSsrBuildMap();
+  const nx = map.nx, ny = map.ny;
+
+  let frameImg = null, last = { tx: 0, ty: 0 };
+  if (frameUrl) {
+    const fi = new Image();   // chỉ để vẽ (không đọc điểm ảnh) nên không cần CORS
+    fi.onload = function () { frameImg = fi; draw(last); };
+    fi.src = frameUrl;
+  }
+
+  function draw(c) {
+    last = { tx: c.tx, ty: c.ty };
+    const tx = c.tx * 0.9, ty = c.ty * 0.9;
+    for (let i = 0, p = 0; i < nx.length; i++, p += 4) {
+      const ax = nx[i], ay = ny[i];
+      let dx = ax - tx, dy = ay - ty;
+      let t = 1 / (1 + (dx * dx + dy * dy) * 5);
+      const s1 = t * t;
+      dx = ax + tx; dy = ay + ty;
+      t = 1 / (1 + (dx * dx + dy * dy) * 14);
+      const s2 = t * t * t;
+      const lam = 0.5 + 0.5 * (ax * tx + ay * ty);  
+      let v = 0.26 + 0.26 * lam + 0.62 * s1 + 0.5 * s2;
+      v = v < 0 ? 0 : (v > 1 ? 1 : v);
+      const g = v * 255;
+      data[p] = g; data[p + 1] = g; data[p + 2] = g + 8 > 255 ? 255 : g + 8; data[p + 3] = 255;   // bạc hơi ánh lạnh
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(off, 0, 0);
+    if (frameImg) {   // khoét phần khung: khung không có hiệu ứng
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.drawImage(frameImg, 0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  draw({ tx: 0, ty: 0 });
+  return draw;
+}
+
 // ---------- NGHIÊNG THEO CON TRỎ ----------
 function efAttachTilt(stage, art, extra) {
   const cur = { tx: 0, ty: 0, o: 0, mx: 50, my: 50 };
@@ -206,7 +299,6 @@ function efAttachTilt(stage, art, extra) {
   stage.addEventListener('pointercancel', rest);
   stage.addEventListener('pointerup', pointerUp);
 
-  // Tự lướt nhẹ khi vừa mở để khách thấy hiệu ứng ngay (dừng khi khách bắt đầu chạm/rê)
   const sweep = [[0.15, 0.2], [0.85, 0.35], [0.4, 0.85], null];
   sweep.forEach(function (pt, n) {
     timers.push(setTimeout(function () {
@@ -246,12 +338,13 @@ function efBuildCard(host, eff, fallbackImg) {
   art.appendChild(img);
 
   (EF_LAYERS[eff.kind] || EF_LAYERS.gloss).forEach(function (name) {
-    const d = document.createElement('div');
+    const d = document.createElement(name === 'ssr' ? 'canvas' : 'div');
     d.className = 'ef-fx ef-' + name;
     if (name === 'stamp') {
-      if (!eff.frame) return;   
+      if (!eff.frame) return;   // chưa có file khung thì bỏ lớp nhũ
       efApplyStamp(d, eff.frame);
     }
+    if (name === 'ssr') d.__frame = eff.frame || '';
     art.appendChild(d);
   });
 
@@ -265,10 +358,13 @@ function efBuildCard(host, eff, fallbackImg) {
   host.appendChild(stage);
 
   const shardsEl = art.querySelector('.ef-shards');
-  return efAttachTilt(stage, art, shardsEl ? efBuildShards(shardsEl) : null);
+  const ssrEl = art.querySelector('.ef-ssr');
+  const extra = shardsEl ? efBuildShards(shardsEl) : (ssrEl ? efBuildSSR(ssrEl, ssrEl.__frame) : null);
+  return efAttachTilt(stage, art, extra);
 }
 
 // ---------- CỬA SỔ XEM HIỆU ỨNG ----------
+// Chỉ hiện thẻ, các nút chọn hạng (R / SR / SP) và nút Back (xem mặt sau thẻ)
 const efViewer = { groups: [], idx: 0, side: 'front', cleanup: null, fallbackImg: '' };
 
 function openEffectViewer() {
@@ -281,7 +377,6 @@ function openEffectViewer() {
     .filter(Boolean);
   efViewer.fallbackImg = (prod.images && prod.images[0]) || '';
 
-  // chỉ hiện nút chọn hạng khi lựa chọn có nhiều hơn 1 hạng (chỉ ghi R, SR, SP)
   const tabs = document.getElementById('efRankTabs');
   if (efViewer.groups.length > 1) {
     tabs.innerHTML = efViewer.groups.map(function (g, i) {
@@ -303,7 +398,6 @@ function efShowRank(i) {
   efRender(false);
 }
 
-// Lật
 function efToggleSide() {
   efViewer.side = efViewer.side === 'front' ? 'back' : 'front';
   efRender(true);
