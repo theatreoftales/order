@@ -1,7 +1,5 @@
 // ============================================================
 //  EFFECTS — nút "Xem hiệu ứng" + cửa sổ xem thẻ nghiêng 3D / holo
-//  Dữ liệu lấy từ bảng "Hiệu Ứng" (file Hàng Instock), đã gắn sẵn vào từng
-//  lựa chọn sản phẩm dưới dạng option.effects. Cần nạp SAU core.js.
 // ============================================================
 
 extendI18N({
@@ -28,15 +26,12 @@ function currentOptionEffects() {
   const opt = defaultOptions(prod)[selectedOptionIndex];
   return (opt && opt.effects) || [];
 }
-
-// Hiện nút "Xem hiệu ứng" cạnh giá nếu lựa chọn này có trong bảng Hiệu Ứng
 function updateEffectButton() {
   const btn = document.getElementById('btnSeeEffect');
   if (btn) btn.style.display = currentOptionEffects().length ? '' : 'none';
 }
 
 // ---------- MÀU NHŨ ----------
-// Cột Hạng: "SR - #FFAA00" hoặc "SR - bạc" (backend đã bỏ dấu tiếng Việt)
 const EF_COLOR_NAMES = {
   'bac': '#c3c7cf', 'silver': '#c3c7cf',
   'vang hong': '#e2a99d', 'rose': '#e2a99d', 'rose gold': '#e2a99d',
@@ -56,8 +51,7 @@ function efHexToRgb(h) {
 function efMix(rgb, to, t) {
   return 'rgb(' + rgb.map(function (v, i) { return Math.round(v + (to[i] - v) * t); }).join(',') + ')';
 }
-// Từ 1 màu gốc sinh ra 4 sắc độ để tạo dải ánh kim loại.
-// color có thể là "#FFAA00", "bac", hoặc "holo bac" / "holo vang" (khung bạc/vàng có ánh holo).
+
 function efParseFoil(color) {
   let c = String(color || '').trim().toLowerCase();
   const holo = /^holo\b/.test(c);
@@ -86,7 +80,7 @@ const EF_LAYERS = {
   mirror: ['shards', 'glare']                          // SP - Gương vỡ
 };
 
-// Lớp nhũ: hình dạng lấy từ kênh trong suốt của PNG (mask), màu kim loại do web tô.
+// Lớp nhũ
 function efApplyStamp(el, url) {
   const probe = new Image();
   probe.crossOrigin = 'anonymous';
@@ -104,8 +98,8 @@ function efApplyStamp(el, url) {
   probe.src = url;
 }
 
-// ---------- GƯƠNG VỠ: các mảnh vỡ nhỏ, thưa, rải ngẫu nhiên; mỗi lần chỉ vài mảnh sáng ----------
-// Mỗi mảnh là 1 gradient 2 màu ngẫu nhiên: đỏ-vàng, đỏ-cam, lục-vàng, lam-lục, xanh dương-lam...
+// ---------- GƯƠNG VỠ ----------
+
 const EF_PAIRS = [
   ['#ff3b3b', '#ffd93a'], ['#ff3b3b', '#ff8a1f'], ['#ff8a1f', '#ffe93a'], ['#35ff6b', '#ffee3a'],
   ['#2fe6ff', '#35ff6b'], ['#2fe6ff', '#3a64ff'], ['#3a64ff', '#a043ff'], ['#a043ff', '#ff4fd8']
@@ -127,7 +121,6 @@ function efBuildShards(host) {
   });
   defs += '</defs>';
 
-  // ~150 tam giác nhọn, kích thước nhỏ, hướng ngẫu nhiên (viewBox 100 x 154 ~ tỉ lệ thẻ)
   const H = 154, F = [];
   for (let k = 0; k < 170; k++) {
     const cx = rnd() * 100, cy = rnd() * H, R = 2.2 + rnd() * 4.2, t0 = rnd() * Math.PI * 2;
@@ -158,7 +151,6 @@ function efBuildShards(host) {
       grads[n].setAttribute('x2', (x1 + co * g.len).toFixed(3));
       grads[n].setAttribute('y2', (y1 + si * g.len).toFixed(3));
     }
-    // mỗi mảnh chỉ sáng ở một góc nghiêng hẹp, nên mỗi lần chỉ ~10% mảnh sáng (giống video thật)
     for (let k = 0; k < polys.length; k++) {
       const f = F[k], dx = c.tx - f.dx, dy = c.ty - f.dy;
       const m = Math.exp(-(dx * dx + dy * dy) * 4.5);
@@ -167,7 +159,7 @@ function efBuildShards(host) {
   };
 }
 
-// ---------- NGHIÊNG THEO CON TRỎ (nội suy cho mượt) ----------
+// ---------- NGHIÊNG THEO CON TRỎ ----------
 function efAttachTilt(stage, art, extra) {
   const cur = { tx: 0, ty: 0, o: 0, mx: 50, my: 50 };
   const tar = { tx: 0, ty: 0, o: 0, mx: 50, my: 50 };
@@ -257,7 +249,7 @@ function efBuildCard(host, eff, fallbackImg) {
     const d = document.createElement('div');
     d.className = 'ef-fx ef-' + name;
     if (name === 'stamp') {
-      if (!eff.frame) return;   // chưa có file khung thì bỏ lớp nhũ
+      if (!eff.frame) return;   
       efApplyStamp(d, eff.frame);
     }
     art.appendChild(d);
@@ -277,7 +269,6 @@ function efBuildCard(host, eff, fallbackImg) {
 }
 
 // ---------- CỬA SỔ XEM HIỆU ỨNG ----------
-// Chỉ hiện thẻ, các nút chọn hạng (R / SR / SP) và nút Back (xem mặt sau thẻ)
 const efViewer = { groups: [], idx: 0, side: 'front', cleanup: null, fallbackImg: '' };
 
 function openEffectViewer() {
@@ -285,7 +276,6 @@ function openEffectViewer() {
   const list = currentOptionEffects();
   if (!prod || !list.length) return;
 
-  // mỗi hạng (R / SR / SP) lấy 1 dòng, xếp theo thứ tự R, SR, SP
   efViewer.groups = EF_RANK_ORDER
     .map(function (r) { return list.find(function (e) { return e.rank === r; }); })
     .filter(Boolean);
@@ -313,7 +303,7 @@ function efShowRank(i) {
   efRender(false);
 }
 
-// Lật giữa mặt trước và mặt sau của thẻ
+// Lật
 function efToggleSide() {
   efViewer.side = efViewer.side === 'front' ? 'back' : 'front';
   efRender(true);
@@ -323,7 +313,6 @@ function efRender(animate) {
   const g = efViewer.groups[efViewer.idx];
   if (!g) return;
   const showBack = efViewer.side === 'back' && g.back && g.back.image;
-  // mặt sau không có khung dập nhũ
   const eff = showBack ? { kind: g.back.kind || 'gloss', image: g.back.image, frame: '', color: '' } : g;
   const host = document.getElementById('efHost');
 
@@ -339,7 +328,6 @@ function efRender(animate) {
     build();
   }
 
-  // cập nhật các nút
   document.querySelectorAll('#efRankTabs .ef-tab').forEach(function (b, n) { b.classList.toggle('active', n === efViewer.idx); });
   const backBtn = document.getElementById('efBackBtn');
   const hasBack = !!(g.back && g.back.image);
