@@ -1,6 +1,5 @@
 // ============================================================
-//  EFFECTS — nút "Xem hiệu ứng" + cửa sổ xem thẻ nghiêng 3D / holo
-// ============================================================
+//  EFFECTS
 
 extendI18N({
   vi: {
@@ -16,7 +15,7 @@ extendI18N({
 });
 
 const EF_RANK_ORDER = ['R', 'SR', 'SP'];
-const EF_HOLO = 0.85;   // độ mạnh holo (0 - 1)
+const EF_HOLO = 0.85;
 
 // ---------- LẤY HIỆU ỨNG CỦA LỰA CHỌN ĐANG CHỌN ----------
 function currentOptionEffects() {
@@ -27,7 +26,6 @@ function currentOptionEffects() {
   return (opt && opt.effects) || [];
 }
 
-// Hiện nút "Xem hiệu ứng" cạnh giá nếu lựa chọn này có trong bảng Hiệu Ứng
 function updateEffectButton() {
   const btn = document.getElementById('btnSeeEffect');
   if (btn) btn.style.display = currentOptionEffects().length ? '' : 'none';
@@ -53,7 +51,6 @@ function efHexToRgb(h) {
 function efMix(rgb, to, t) {
   return 'rgb(' + rgb.map(function (v, i) { return Math.round(v + (to[i] - v) * t); }).join(',') + ')';
 }
-
 function efParseFoil(color) {
   let c = String(color || '').trim().toLowerCase();
   const holo = /^holo\b/.test(c);
@@ -75,14 +72,13 @@ function efParseFoil(color) {
 
 // ---------- CÁC LỚP HIỆU ỨNG THEO LOẠI ----------
 const EF_LAYERS = {
-  gloss:  ['sheen', 'glare'],                          // R: bóng loáng
-  stripe: ['stripe', 'glare'],                         // R - Holo sọc (2 sọc song song)
-  foil:   ['stripe', 'glare', 'stamp'],                // SR: holo sọc + dập nhũ
-  snow:   ['flake', 'flake2', 'flake3', 'flake4', 'glare'],   // SP - Hoa tuyết
-  mirror: ['shards', 'glare']                          // SP - Gương vỡ
+  gloss:  ['sheen', 'glare'],
+  stripe: ['stripe', 'glare'],
+  foil:   ['stripe', 'glare', 'stamp'],
+  snow:   ['flake', 'flake2', 'flake3', 'flake4', 'glare'],
+  mirror: ['shards', 'glare']
 };
 
-// Lớp nhũ
 function efApplyStamp(el, url) {
   const probe = new Image();
   probe.crossOrigin = 'anonymous';
@@ -93,7 +89,6 @@ function efApplyStamp(el, url) {
     el.classList.add('ef-ready');
   };
   probe.onerror = function () {
-    // Máy chủ ảnh không cho phép dùng làm mask: hiện PNG nguyên bản thay thế
     el.classList.add('ef-stamp-plain', 'ef-ready');
     el.style.backgroundImage = 'url("' + url + '")';
   };
@@ -108,7 +103,7 @@ const EF_PAIRS = [
 
 let efShardUid = 0;
 function efBuildShards(host) {
-  const uid = 'efg' + (efShardUid++) + '_';   // id riêng cho từng thẻ
+  const uid = 'efg' + (efShardUid++) + '_';
   let seed = 47;
   function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
 
@@ -124,13 +119,22 @@ function efBuildShards(host) {
 
   const H = 154, F = [];
   for (let k = 0; k < 170; k++) {
-    const cx = rnd() * 100, cy = rnd() * H, R = 2.2 + rnd() * 4.2, t0 = rnd() * Math.PI * 2;
-    const t1 = t0 + 2.0 + rnd() * 1.0, t2 = t0 + 4.0 + rnd() * 1.2;
-    const r1 = 0.35 + rnd() * 0.6, r2 = 0.3 + rnd() * 0.7;
-    F.push({
-      pts: [[cx + R * Math.cos(t0), cy + R * Math.sin(t0)], [cx + R * r1 * Math.cos(t1), cy + R * r1 * Math.sin(t1)], [cx + R * r2 * Math.cos(t2), cy + R * r2 * Math.sin(t2)]],
-      dx: rnd() * 2 - 1, dy: rnd() * 2 - 1, g: Math.floor(rnd() * G.length)
-    });
+    const cx = rnd() * 100, cy = rnd() * H, R = 2.2 + rnd() * 4.2;
+    const sides = rnd() < 0.5 ? 3 : 4;
+    const gaps = [];
+    let sum = 0;
+    for (let g = 0; g < sides; g++) { const v = 0.55 + rnd(); gaps.push(v); sum += v; }
+    const ex = 0.45 + rnd() * 1.1, ey = 0.45 + rnd() * 1.1;
+    const rot = rnd() * Math.PI * 2, cr = Math.cos(rot), sr = Math.sin(rot);
+    let ang = rnd() * Math.PI * 2;
+    const pts = [];
+    for (let g = 0; g < sides; g++) {
+      const rr = R * (0.55 + rnd() * 0.45);
+      const px = Math.cos(ang) * rr * ex, py = Math.sin(ang) * rr * ey;
+      pts.push([cx + px * cr - py * sr, cy + px * sr + py * cr]);
+      ang += gaps[g] / sum * Math.PI * 2;
+    }
+    F.push({ pts: pts, dx: rnd() * 2 - 1, dy: rnd() * 2 - 1, g: Math.floor(rnd() * G.length) });
   }
 
   host.innerHTML = '<svg viewBox="0 0 100 154" preserveAspectRatio="none">' + defs + F.map(function (f) {
@@ -152,7 +156,6 @@ function efBuildShards(host) {
       grads[n].setAttribute('x2', (x1 + co * g.len).toFixed(3));
       grads[n].setAttribute('y2', (y1 + si * g.len).toFixed(3));
     }
-    // mỗi mảnh chỉ sáng ở một góc nghiêng hẹp, nên mỗi lần chỉ ~10% mảnh sáng (giống video thật)
     for (let k = 0; k < polys.length; k++) {
       const f = F[k], dx = c.tx - f.dx, dy = c.ty - f.dy;
       const m = Math.exp(-(dx * dx + dy * dy) * 4.5);
@@ -161,7 +164,7 @@ function efBuildShards(host) {
   };
 }
 
-// ---------- NGHIÊNG THEO CON TRỎ (nội suy cho mượt) ----------
+// ---------- NGHIÊNG THEO CON TRỎ ----------
 function efAttachTilt(stage, art, extra) {
   const cur = { tx: 0, ty: 0, o: 0, mx: 50, my: 50 };
   const tar = { tx: 0, ty: 0, o: 0, mx: 50, my: 50 };
@@ -250,7 +253,7 @@ function efBuildCard(host, eff, fallbackImg) {
     const d = document.createElement('div');
     d.className = 'ef-fx ef-' + name;
     if (name === 'stamp') {
-      if (!eff.frame) return;   // chưa có file khung thì bỏ lớp nhũ
+      if (!eff.frame) return;
       efApplyStamp(d, eff.frame);
     }
     art.appendChild(d);
@@ -312,7 +315,6 @@ function efRender(animate) {
   const g = efViewer.groups[efViewer.idx];
   if (!g) return;
   const showBack = efViewer.side === 'back' && g.back && g.back.image;
-  // mặt sau không có khung dập nhũ
   const eff = showBack ? { kind: g.back.kind || 'gloss', image: g.back.image, frame: '', color: '' } : g;
   const host = document.getElementById('efHost');
 
@@ -328,7 +330,6 @@ function efRender(animate) {
     build();
   }
 
-  // cập nhật các nút
   document.querySelectorAll('#efRankTabs .ef-tab').forEach(function (b, n) { b.classList.toggle('active', n === efViewer.idx); });
   const backBtn = document.getElementById('efBackBtn');
   const hasBack = !!(g.back && g.back.image);
