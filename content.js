@@ -1,10 +1,12 @@
 // ============================================================
-//  NỘI DUNG + CẤU HÌNH
+//  NỘI DUNG + CẤU HÌNH WEB
 // ============================================================
 
 // ------------------------------------------------------------
 //  1. BẬT / TẮT CỬA HÀNG VÀ THỜI GIAN
 // ------------------------------------------------------------
+var TOT_CONTENT_SOURCE = 'content.js (GitHub)';   // chỉ để kiểm tra trong Console xem web đang dùng nội dung từ đâu
+
 var SITE_CONFIG = {
 
   // Link Web App Apps Script (kết thúc bằng /exec). Chỉ web trên GitHub dùng.
@@ -12,24 +14,22 @@ var SITE_CONFIG = {
 
   // ---------- CHẾ ĐỘ ORDER (pre-order) ----------
   ORDER_OPEN: false,
-  ORDER_PERIOD: "07/10/2026 - 20/10/2026",   // thời gian pre-order
+  ORDER_PERIOD: "",   // thời gian pre-ord
   ORDER_MIN_AMOUNT: 100000,                  // giá trị đơn tối thiểu (VNĐ)
 
   // ---------- CHẾ ĐỘ KEEP FES ----------
+  // true => hiện thời gian nhận keep và flow mua hàng của Keep fes
   KEEP_OPEN: false,
-  KEEP_PERIOD: "",                           // thời gian nhận keep
-  KEEP_PICKUP_DATES: ["Cofi Day 1", "Cofi Day 2"],   
+  KEEP_PERIOD: "",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
+  KEEP_PICKUP_DATES: ["Cofi Day 1", "Cofi Day 2"],   // các ngày pick up khách được chọn
 
   // Khi cả ORDER_OPEN và KEEP_OPEN đều false (đóng cửa):
   // true => vẫn hiện nút Tra cứu đơn hàng cho khách đã đặt trước đó
   SHOW_TRACKING_WHEN_CLOSED: false
 };
-// Chỉ bật MỘT chế độ tại một thời điểm. Lỡ bật cả hai thì web ưu tiên Order.
 
 // ------------------------------------------------------------
-//  2. NỘI DUNG CHỮ HIỂN THỊ (vi = tiếng Việt, en = tiếng Anh)
-//  Có thể dùng thẻ HTML đơn giản như <b>đậm</b>, <strong>, <br>.
-//  Muốn sửa chữ khác chưa có ở đây: thêm đúng tên khoá vào cả vi và en.
+//  2. NỘI DUNG CHỮ HIỂN THỊ
 // ------------------------------------------------------------
 var SITE_TEXT = {
   vi: {
@@ -43,9 +43,10 @@ var SITE_TEXT = {
 
     // --- KHI CỬA HÀNG ĐÓNG ---
     closed: 'Tụi mình đang tạm nghỉ rồi. Bạn hãy quay lại sau nha!',
+    closedTime: 'ĐANG TẠM NGHỈ BÁN',   // hiện ở ô thời gian thanh bên khi đóng cửa (\n = xuống dòng)
     displayOnly: 'Hàng trưng bày chưa bán',
 
-    // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ({min} = số tiền tối thiểu ở trên) ---
+    // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ---
     cartTitle: 'Giỏ hàng của bạn',
     shipTitle: 'Thông tin giao hàng',
     pickupTitle: 'Thông tin nhận hàng',
@@ -95,9 +96,10 @@ var SITE_TEXT = {
 
     // --- KHI CỬA HÀNG ĐÓNG ---
     closed: 'We are taking a short break. Please come back later!',
+    closedTime: 'TEMPORARILY\nCLOSED',
     displayOnly: 'Display item, not for sale',
 
-    // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ({min} = số tiền tối thiểu ở trên) ---
+    // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ---
     cartTitle: 'Your cart',
     shipTitle: 'Shipping information',
     pickupTitle: 'Pickup Information',
