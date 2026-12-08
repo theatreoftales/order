@@ -10,14 +10,13 @@
   <style>
     html { color-scheme: light only; forced-color-adjust: none; }
   </style>
-  
-  <!-- Google Fonts -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=EB+Garamond:wght@600;700&family=Inter:wght@400;600;700&family=Montserrat:wght@700;800&family=Libre+Barcode+128&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
+
   <style>
     .lang-switch{display:inline-flex;border:1px solid #dcd6d1;border-radius:50px;overflow:hidden;margin:0;background:#fff}
     .lang-switch button{border:none;background:transparent;padding:6px 16px;font-size:13px;font-weight:700;cursor:pointer;color:#050c1a;font-family:'Inter',sans-serif}
@@ -40,7 +39,7 @@
     * {
       box-sizing: border-box;
     }
-    
+
     body, input, textarea, select, button, p, span, div, li, td, th {
       font-family: 'Inter', sans-serif;
     }
@@ -49,23 +48,23 @@
       font-family: 'EB Garamond', serif;
     }
 
-    h2, h3, h4, 
-    .options-title, 
+    h2, h3, h4,
+    .options-title,
     .preorder-title {
       font-family: 'Montserrat', sans-serif;
     }
 
-    .btn, 
-    .btn-brand, 
-    .btn-success, 
-    .btn-secondary, 
-    .floating-cart-btn, 
+    .btn,
+    .btn-brand,
+    .btn-success,
+    .btn-secondary,
+    .floating-cart-btn,
     .qty-btn,
     #btnSubmitOrder,
     #btnPaidConfirm {
       font-family: 'Inter', sans-serif;
     }
-    
+
     body {
       background: #fcfbf9;
       margin: 0;
@@ -74,13 +73,13 @@
       min-height: 100vh;
       color: #050c1a;
     }
-    
+
     .app-layout {
       display: flex;
       width: 100%;
       min-height: 100vh;
     }
-    
+
     .sidebar {
       width: 280px;
       background: #f1f0ec;
@@ -95,7 +94,7 @@
       top: 0;
       height: 100vh;
     }
-    
+
     .brand-logo {
       width: 110px;
       height: 110px;
@@ -104,14 +103,14 @@
       margin-bottom: 15px;
       box-shadow: 0 4px 10px rgba(5, 12, 26, 0.08);
     }
-    
+
     .brand-name {
       font-size: 24px;
       font-weight: 700;
       color: #050c1a;
       margin: 0 0 15px;
     }
-    
+
     .main-content {
       flex: 1;
       min-width: 0;
@@ -156,7 +155,7 @@
     .search-bar-input {
       width: 100% !important;
       max-width: 100% !important;
-      padding-left: 40px !important; /* Tạo khoảng trống để icon không bị đè lên chữ */
+      padding-left: 40px !important;
     }
     .search-icon {
       position: absolute;
@@ -179,7 +178,7 @@
       font-size: 15px;
       border: 1px solid #050c1a;
     }
-    
+
     .btn {
       padding: 10px 18px;
       border: none;
@@ -219,7 +218,7 @@
       opacity: 0.8;
       border-radius: 50px;
     }
-    
+
     .products-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -264,7 +263,7 @@
       display: inline-block;
       margin-top: auto;
     }
-    
+
     .product-detail-container {
       background: #e8e3e0;
       border-radius: 12px;
@@ -355,7 +354,7 @@
       gap: 10px;
       margin-bottom: 15px;
     }
-    
+
     .option-pill-btn {
       display: inline-flex;
       align-items: center;
@@ -417,15 +416,15 @@
       .gallery-box { width: 100%; }
       .header-bar { flex-direction: column; align-items: stretch; }
       .search-bar-input { max-width: 100%; }
-      
+
       .action-row {
         flex-wrap: nowrap;
         gap: 8px;
       }
       .qty-control {
-        flex-shrink: 0; 
+        flex-shrink: 0;
       }
-      
+
       .btn-add-cart {
         width: auto !important;
         flex: 1;
@@ -458,7 +457,7 @@
     .qty-btn:hover {
       background: #dcd6d1;
     }
-    
+
     .qty-input {
       width: 45px !important;
       height: 38px !important;
@@ -627,7 +626,7 @@
     .close-btn:hover {
       color: #050c1a;
     }
-    
+
     .toast-notification {
       position: fixed;
       bottom: 25px;
@@ -654,7 +653,7 @@
       85% { opacity: 1; transform: translate(-50%,0); }
       100% { opacity: 0; transform: translate(-50%,-20px); }
     }
-    
+
     .cart-item {
       display: flex;
       justify-content: space-between;
@@ -687,11 +686,10 @@
       background: #fff;
       color: #050c1a;
     }
-    
 
     .social-links-container {
       display: flex;
-      gap: 10px; 
+      gap: 10px;
       justify-content: center;
       align-items: center;
       width: 100%;
@@ -704,7 +702,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 36px; 
+      width: 36px;
       height: 36px;
       background-color: #e8e3e0;
       color: #050c1a;
@@ -850,6 +848,7 @@
       padding: 15px;
       box-sizing: border-box;
     }
+
     .receipt-popup-overlay > div {
       margin: auto;
     }
@@ -918,7 +917,7 @@
       line-height: 1.4;
     }
 
-    /* ===== SIDEBAR: BUTTON LỊCH FES ===== */
+    /* SIDEBAR */
     .btn-fes-calendar {
       background: none;
       border: none;
@@ -941,7 +940,7 @@
       text-decoration: underline;
     }
 
-    /* ===== LỊCH FES: TIMELINE ===== */
+    /* LỊCH FES */
     .fes-timeline {
       display: flex;
       flex-direction: column;
@@ -1114,8 +1113,8 @@
       .fes-dot-col { display: flex; }
       .fes-right-col { margin-left: 14px; }
     }
-  
-    /* ===================== CHẾ ĐỘ HIỂN THỊ (order / keep / closed) ===================== */
+
+    /* CHẾ ĐỘ HIỂN THỊ */
     body[data-mode="keep"] .only-order,
     body[data-mode="closed"] .only-order { display: none !important; }
     body[data-mode="order"] .only-keep,
@@ -1124,13 +1123,13 @@
 
     .pending-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #e8e3e0; border: 1px solid #dcd6d1; border-radius: 8px; padding: 10px 14px; margin-bottom: 15px; font-size: 14px; font-weight: 600; color: #050c1a; }
 
-    /* ===================== KEEP: CHỌN HÌNH THỨC THANH TOÁN ===================== */
+    /* KEEP */
     .payment-options-container { display: flex; gap: 15px; margin-top: 20px; }
     .payment-options-container.busy { opacity: 0.6; pointer-events: none; }
     .payment-card { flex: 1; padding: 20px; border: 2px solid #050c1a; border-radius: 10px; background: #fcfbf9; cursor: pointer; text-align: center; font-weight: bold; color: #050c1a; transition: 0.2s; text-transform: uppercase; }
     .payment-card:hover { background: #050c1a; color: #fff; }
 
-    /* ===================== KEEP: VÉ SAU KHI ĐẶT ===================== */
+    /* KEEP */
     .ticket-bill-modal-content { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; max-width: 400px !important; }
     .receipt-wrapper { padding: 10px 0; display: flex; justify-content: center; }
     .ticket-bill-modal-content .thermal-receipt { max-width: none; background-color: #fbfbfb; padding: 24px 20px 30px 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border-radius: 0; }
@@ -1149,16 +1148,15 @@
     .receipt-footer-text { font-size: 10px; text-align: center; line-height: 1.4; margin-top: 10px; font-style: italic; }
     .ticket-action-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
 
-  
-    /* ===================== XEM HIỆU ỨNG (R / SR / SP) ===================== */
-    :root { --sw: 20px; --sg: 30%; --sa: 117deg; --pw: 5%; }   /* --sw: bề rộng 1 sọc holo, --sg: khoảng cách giữa 2 sọc, --sa: góc sọc, --pw: độ rộng mảng 7 màu của holo bạc/vàng */
+    /* XEM HIỆU ỨNG */
+    :root { --sw: 20px; --sg: 30%; --sa: 117deg; --pw: 5%; }   /* TÙY CHỈNH HOLO */
+    body[data-mode="closed"] .preorder-time { text-transform: uppercase; }
     .options-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
     .options-title-row .options-title { margin-bottom: 0; }
     .btn-see-effect { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #050c1a; border: 1.5px solid #050c1a; border-radius: 50px; padding: 4px 13px; line-height: 1.3; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; transition: 0.2s; }
     .btn-see-effect::before { content: "✦"; font-size: 12px; }
     .btn-see-effect:hover { background: #050c1a; color: #fff; }
 
-    /* cửa sổ xem: không có hộp nền, chỉ thẻ + nút */
     .ef-overlay { background: rgba(5,12,26,.82); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
     .ef-modal { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
     .ef-close { position: fixed; top: 14px; right: 16px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; z-index: 2; }
@@ -1183,26 +1181,23 @@
     .ef-fx { position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--o, 0) * var(--holo)); }
     .ef-glare { mix-blend-mode: soft-light; opacity: calc(var(--o, 0) * .85); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.7), rgba(255,255,255,.12) 38%, transparent 62%); }
 
-    /* R: bóng loáng */
     .ef-k-gloss .ef-sheen { opacity: calc(.35 + var(--o, 0) * .65); mix-blend-mode: soft-light; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.3) 47%, rgba(255,255,255,.06) 55%, transparent 68%); background-size: 300% 300%; background-position: var(--bx, 50%) var(--by, 50%); }
     .ef-k-gloss .ef-glare { mix-blend-mode: screen; opacity: calc(var(--o, 0) * .9); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.5), rgba(255,255,255,0) 45%); }
 
-    /* Holo sọc */
     .ef-stripe {
-      --c1: calc(50% - var(--sg) / 2); --c2: calc(50% + var(--sg) / 2);   /* vị trí 2 sọc, đối xứng quanh tâm thẻ */
+      --c1: calc(50% - var(--sg) / 2); --c2: calc(50% + var(--sg) / 2);
       inset: -60%; mix-blend-mode: screen; filter: saturate(1.25) blur(.4px);
       background: linear-gradient(var(--sa), transparent calc(var(--c1) - var(--sw) / 2), #ff2d55 calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.0000), #ff9f1c calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.1667), #fff25c calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.3333), #43ff8f calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.5000), #2fd6ff calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.6667), #4b6bff calc(var(--c1) - var(--sw) / 2 + var(--sw) * 0.8333), #b24bff calc(var(--c1) - var(--sw) / 2 + var(--sw) * 1.0000), transparent calc(var(--c1) + var(--sw) / 2), transparent calc(var(--c2) - var(--sw) / 2), #ff2d55 calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.0000), #ff9f1c calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.1667), #fff25c calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.3333), #43ff8f calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.5000), #2fd6ff calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.6667), #4b6bff calc(var(--c2) - var(--sw) / 2 + var(--sw) * 0.8333), #b24bff calc(var(--c2) - var(--sw) / 2 + var(--sw) * 1.0000), transparent calc(var(--c2) + var(--sw) / 2));
       transform: translate(calc(var(--tx, 0) * 9%), calc(var(--ty, 0) * 9%));
     }
 
-    /* SR: dập nhũ */
     .ef-stamp { opacity: 1; visibility: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
       background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255 255 255 / calc(var(--o, 0) * .95)) 0, rgba(255 255 255 / 0) 30%), linear-gradient(118deg, var(--f1) 0%, var(--f2) 18%, var(--f3) 34%, var(--f2) 50%, var(--f4) 66%, var(--f1) 82%, var(--f3) 100%);
       background-size: 100% 100%, 320% 320%; background-position: 0 0, var(--bx, 50%) var(--by, 50%);
       transform: translate(calc(var(--tx, 0) * -3px), calc(var(--ty, 0) * -3px));
       filter: drop-shadow(0 1px 1px rgba(0,0,0,.55)) drop-shadow(0 0 3px rgba(255,255,255,calc(var(--o, 0) * .35))); }
     .ef-stamp.ef-ready { visibility: visible; }
-    /* SR - Holo bạc / Holo vàng */
+
     .ef-holofoil .ef-stamp {
       background:
         radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255 255 255 / calc(var(--o, 0) * .6)) 0, rgba(255 255 255 / 0) 20%),
@@ -1214,7 +1209,6 @@
       background-blend-mode: normal, normal, normal, normal; }
     .ef-stamp.ef-stamp-plain { background-size: 100% 100%; background-repeat: no-repeat; background-position: 0 0; background-blend-mode: normal; filter: none; }
 
-    /* SP: holo hoa tuyết */
     .ef-flake, .ef-flake2, .ef-flake3, .ef-flake4 {
       mix-blend-mode: screen; filter: hue-rotate(calc(var(--tx, 0) * 50deg + var(--ty, 0) * 30deg)) saturate(1.7) brightness(1.9);
       --px: calc(var(--tx, 0) * 10px); --py: calc(var(--ty, 0) * 10px);
@@ -1232,7 +1226,6 @@
     .ef-flake3 { --ts: 64px; --so: 32px; --ra: 0deg;  --ca: 180deg; opacity: calc(var(--o, 0) * var(--holo) * (.55 + var(--ty, 0) * .45)); }
     .ef-flake4 { --ts: 64px; --so: 32px; --ra: 18deg; --ca: 270deg; opacity: calc(var(--o, 0) * var(--holo) * (.55 - var(--ty, 0) * .45)); }
 
-    /* SP: gương vỡ */
     .ef-shards { opacity: 1; mix-blend-mode: normal; }
     .ef-shards svg { width: 100%; height: 100%; display: block; }
     .ef-k-mirror .ef-glare { mix-blend-mode: overlay; opacity: calc(var(--o, 0) * .5); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.5), transparent 55%); }
@@ -1366,7 +1359,7 @@
   <img id="lightboxImg" class="lightbox-img" src="" alt="Zoom">
 </div>
 
-<!-- MODAL TRA CỨU (chỉ Order) -->
+<!-- MODAL TRA CỨU -->
 <div class="modal-overlay" id="trackModal">
   <div class="modal-content">
     <button class="close-btn" onclick="closeModal('trackModal')"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -1388,7 +1381,7 @@
 
     <hr style="border:none;border-top:1px solid #dcd6d1;margin:20px 0;">
 
-    <!-- FORM ORDER: thông tin giao hàng -->
+    <!-- FORM ORDER -->
     <div class="only-order">
       <h3 style="color:#050c1a;" data-i18n="shipTitle">Thông tin giao hàng</h3>
 
@@ -1410,7 +1403,7 @@
       <textarea id="custNote" data-i18n-placeholder="phNote" placeholder="Ghi chú đơn hàng" rows="2"></textarea>
     </div>
 
-    <!-- FORM KEEP: thông tin nhận hàng -->
+    <!-- FORM KEEP -->
     <div class="only-keep">
       <h3 style="color:#050c1a;" data-i18n="pickupTitle">Thông tin nhận hàng</h3>
 
@@ -1435,7 +1428,7 @@
   </div>
 </div>
 
-<!-- MODAL CHỌN HÌNH THỨC THANH TOÁN (chỉ Keep) -->
+<!-- MODAL CHỌN HÌNH THỨC THANH TOÁN -->
 <div class="modal-overlay" id="selectPaymentModal">
   <div class="modal-content" style="text-align:center;">
     <button class="close-btn" onclick="closeModal('selectPaymentModal')"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -1449,7 +1442,7 @@
   </div>
 </div>
 
-<!-- MODAL THANH TOÁN QR (dùng chung) -->
+<!-- MODAL THANH TOÁN QR -->
 <div class="modal-overlay" id="paymentModal">
   <div class="modal-content" style="text-align:center;max-width:380px;padding:22px 18px;">
     <button class="close-btn" onclick="closeModal('paymentModal')"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -1485,7 +1478,7 @@
   </div>
 </div>
 
-<!-- MODAL VÉ SAU KHI ĐẶT (chỉ Keep) -->
+<!-- MODAL VÉ SAU KHI ĐẶT -->
 <div class="modal-overlay" id="successModal">
   <div class="modal-content ticket-bill-modal-content">
     <div class="receipt-wrapper">
@@ -1526,7 +1519,7 @@
   </div>
 </div>
 
-<!-- MODAL XEM HIỆU ỨNG-->
+<!-- MODAL XEM HIỆU ỨNG -->
 <div class="modal-overlay ef-overlay" id="effectModal" onclick="if(event.target===this)closeEffectViewer()">
   <button class="ef-close" onclick="closeEffectViewer()" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <div class="ef-modal" onclick="if(event.target===this)closeEffectViewer()">
@@ -1538,9 +1531,9 @@
   </div>
 </div>
 
-<!--CONTENT_LOADER_START-->
+<!-- CONTENT_LOADER_START -->
 <script>document.write('<script src="content.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
-<!--CONTENT_LOADER_END-->
+<!-- CONTENT_LOADER_END -->
 <script src="core.js"></script>
 <script src="effects.js"></script>
 <script src="order.js"></script>
