@@ -1,30 +1,15 @@
 // ============================================================
-//  ORDER (pre-order) — form giao hàng, thanh toán QR, tra cứu đơn hàng
-// ============================================================
+//  ORDER
 
 extendI18N({
   vi: {
-    preorderTitle: 'Thời gian pre-order',
-    sidebarNote: '<strong>Lưu ý:</strong> Tụi mình chỉ giải quyết khiếu nại khi có video unbox không cắt ghép, nên các bạn hãy quay video khi nhận hàng nhé!',
-    trackBtn: 'Tra cứu đơn hàng',
-    trackTitle: 'Tra cứu vận đơn',
-    trackHint: 'Nhập mã đơn hàng để kiểm tra:',
-    trackPh: 'Ví dụ: TOT2608031234',
     search: 'Tìm kiếm',
-    shipTitle: 'Thông tin giao hàng',
     phPhone: 'Số điện thoại (*)',
     phName: 'Họ và tên người nhận (*)',
     phAddr: 'Địa chỉ giao hàng (*)',
     phFb: 'Link Facebook (*)',
-    payTitle: 'Thanh toán để hoàn thành đơn',
     orderCode: 'Mã đơn:',
-    paidConfirm: 'Xác nhận đã thanh toán',
-    orderSuccess: 'Đặt hàng thành công!',
-    paySuccess1: 'Đơn hàng đang được xác nhận thanh toán. Bạn sẽ nhận email thông báo trong vòng 1-2 ngày (*ᴗ͈ˬᴗ͈)ꕤ*.ﾟ',
-    paySuccess2: 'Nếu có gì thắc mắc, hãy nhắn tin qua fanpage <b>Theatre of Tales</b> để tụi mình hỗ trợ nhé ദ്ദി(｡•̀ ,&lt;)~✩‧₊',
-    seeYou: 'Hẹn gặp lại',
     confirmOrder: 'Xác nhận đơn Hàng',
-    min100: 'Đơn hàng của bạn phải có giá trị tối thiểu {min}',
     errPhone: 'Số điện thoại không hợp lệ (10 số)!',
     errName: 'Vui lòng nhập Họ tên!',
     errEmail: 'Email không đúng định dạng!',
@@ -35,27 +20,13 @@ extendI18N({
     waiting: 'Chờ tụi mình xíu nha...'
   },
   en: {
-    preorderTitle: 'Pre-order period',
-    sidebarNote: '<strong>Note:</strong> We only handle complaints when there is an uncut unboxing video, so please record a video when you receive your order!',
-    trackBtn: 'Track order',
-    trackTitle: 'Track your order',
-    trackHint: 'Enter your order code to check:',
-    trackPh: 'e.g. TOT2608031234',
     search: 'Search',
-    shipTitle: 'Shipping information',
     phPhone: 'Phone number (*)',
     phName: 'Recipient full name (*)',
     phAddr: 'Shipping address (*)',
     phFb: 'Facebook link (*)',
-    payTitle: 'Pay to complete your order',
     orderCode: 'Order code:',
-    paidConfirm: 'Confirm payment made',
-    orderSuccess: 'Order placed successfully!',
-    paySuccess1: 'Your payment is being verified. You will receive a confirmation email within 1-2 days (*ᴗ͈ˬᴗ͈)ꕤ*.ﾟ',
-    paySuccess2: 'If you have any questions, message our <b>Theatre of Tales</b> fanpage and we will be happy to help ദ്ദി(｡•̀ ,&lt;)~✩‧₊',
-    seeYou: 'See you again',
     confirmOrder: 'Confirm order',
-    min100: 'Your order must be at least {min}',
     errPhone: 'Invalid phone number (10 digits)!',
     errName: 'Please enter your full name!',
     errEmail: 'Invalid email address!',
@@ -67,7 +38,7 @@ extendI18N({
   }
 });
 
-// ---------- CHỐT ĐƠN: kiểm tra form giao hàng rồi tạo mã QR ----------
+// ---------- CHỐT ĐƠN ----------
 async function submitOrderPO() {
   clearErrors();
 
@@ -105,7 +76,7 @@ async function submitOrderPO() {
   }
 }
 
-// ---------- XÁC NHẬN ĐÃ CHUYỂN KHOẢN: ghi đơn vào "Đơn Hàng PO" ----------
+// ---------- XÁC NHẬN ĐÃ CHUYỂN KHOẢN ----------
 async function confirmPaymentPO() {
   const btn = document.getElementById('btnPaidConfirm');
   btn.disabled = true; btn.innerText = t('confirming');
