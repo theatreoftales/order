@@ -1,9 +1,9 @@
 // ============================================================
-//  CORE — phần dùng chung cho cả Order và Keep fes
-// ============================================================
+//  CORE
 
 if (typeof SITE_CONFIG === 'undefined') {
   console.error('Không đọc được content.js. Đang dùng cấu hình an toàn (cửa hàng đóng).');
+  var TOT_CONTENT_SOURCE = 'cấu hình an toàn (content.js lỗi hoặc không tải được)';
   var SITE_CONFIG = {
     API_URL: "https://script.google.com/macros/s/AKfycbwuVELtAL3DX-Nh42mWUHWyoFKBs2GOzgYB6eR9dhScw-Eqp_w0vA340JRLuoxh0_S8/exec",
     ORDER_OPEN: false, ORDER_PERIOD: "", ORDER_MIN_AMOUNT: 100000,
@@ -12,7 +12,9 @@ if (typeof SITE_CONFIG === 'undefined') {
   };
 }
 
-// ---------- CHẾ ĐỘ HIỆN TẠI: 'order' | 'keep' | 'closed' ----------
+console.info('[TOT] Nội dung đang dùng:', TOT_CONTENT_SOURCE);
+
+// ---------- CHẾ ĐỘ HIỆN TẠI ----------
 const MODE = (function () {
   if (SITE_CONFIG.ORDER_OPEN && SITE_CONFIG.KEEP_OPEN) {
     console.warn('Cả ORDER_OPEN và KEEP_OPEN đều bật. Web ưu tiên chế độ Order.');
@@ -32,12 +34,12 @@ let currentTempOrder = { customerInfo: null, cartItems: null, orderId: '', total
 let selectedOptionIndex = 0;
 let currentLang = 'vi', productsLoaded = false, fesEventsData = [];
 
-// order.js / keep.js đăng ký hàm khởi tạo riêng của chúng vào đây
 const modeInitHooks = [];
 
 // ---------- NGÔN NGỮ ----------
 const I18N = {
   vi: {
+    preorderTitle: 'Thời gian pre-order',
     fesBtn: 'Lịch fes tham gia',
     sidebarText: 'Nếu có thắc mắc gì, hãy nhắn tụi mình qua các kênh social dưới đây để được giải đáp sớm nhất nha!',
     searchPh: 'Tìm kiếm sản phẩm hoặc nhân vật...',
@@ -45,12 +47,11 @@ const I18N = {
     descTitle: 'Mô tả sản phẩm:',
     optionsTitle: 'Các lựa chọn có sẵn:',
     fesTitle: 'Lịch Fes Tham Gia',
-    cartTitle: 'Giỏ hàng của bạn',
     phNote: 'Ghi chú đơn hàng',
     totalMoney: 'Tổng tiền:',
     vnd: 'VNĐ',
-    scanQr: 'Quét mã QR bên dưới để chuyển khoản:',
     closed: 'Tụi mình đang tạm nghỉ rồi. Bạn hãy quay lại sau nha!',
+    closedTime: 'ĐANG TẠM\nNGHỈ BÁN',
     f12: 'Không cho F12 đấy lêu lêu!',
     noResult: 'Không tìm thấy sản phẩm phù hợp.',
     from: 'Từ',
@@ -84,12 +85,12 @@ const I18N = {
     phEmail: 'Email (*)',
     pendingMsg: 'Bạn có một đơn đang chờ xác nhận thanh toán.',
     pendingOpen: 'Mở lại mã QR',
-    pendingHint: 'Đã chuyển khoản xong? Hãy quay lại đây bấm xác nhận. Nếu lỡ thoát trang, đơn vẫn được giữ lại trên máy này.',
     pendingCancel: 'Hủy đơn này',
     pendingCancelConfirm: 'Hủy đơn này? Nếu bạn ĐÃ chuyển khoản thì đừng hủy, hãy bấm "Xác nhận đã thanh toán" nhé.',
     close: 'Đóng'
   },
   en: {
+    preorderTitle: 'Pre-order period',
     fesBtn: 'Event schedule',
     sidebarText: 'If you have any questions, message us on the social channels below and we will get back to you as soon as we can!',
     searchPh: 'Search products or characters...',
@@ -97,12 +98,11 @@ const I18N = {
     descTitle: 'Product description:',
     optionsTitle: 'Available options:',
     fesTitle: 'Event Schedule',
-    cartTitle: 'Your cart',
     phNote: 'Order note',
     totalMoney: 'Total:',
     vnd: 'VND',
-    scanQr: 'Scan the QR code below to make a bank transfer:',
     closed: 'We are taking a short break. Please come back later!',
+    closedTime: 'TEMPORARILY\nCLOSED',
     f12: 'No F12 for you, nyah nyah!',
     noResult: 'No matching products found.',
     from: 'From',
@@ -136,14 +136,12 @@ const I18N = {
     phEmail: 'Email (*)',
     pendingMsg: 'You have an order waiting for payment confirmation.',
     pendingOpen: 'Reopen QR code',
-    pendingHint: 'Already paid? Come back here and tap confirm. If you leave the page, your order is kept on this device.',
     pendingCancel: 'Cancel this order',
     pendingCancelConfirm: 'Cancel this order? If you HAVE already paid, do not cancel: tap "Confirm payment made" instead.',
     close: 'Close'
   }
 };
 
-// order.js / keep.js dùng hàm này để thêm chuỗi riêng của flow
 function extendI18N(extra) {
   ['vi', 'en'].forEach(function (l) { Object.assign(I18N[l], extra[l] || {}); });
 }
@@ -178,8 +176,6 @@ function setLang(l) {
   applyLang();
 }
 
-// Phần tử có thể khai báo thêm key riêng cho chế độ Keep:
-//   data-i18n="preorderTitle" data-i18n-keep="keepTitle"
 function i18nKey(el, base) {
   return (MODE === 'keep' && el.dataset[base + 'Keep']) || el.dataset[base];
 }
@@ -187,14 +183,18 @@ function i18nKey(el, base) {
 function renderModeBox() {
   const timeEl = document.getElementById('modeTime');
   if (!timeEl) return;
-  const period = MODE === 'order' ? SITE_CONFIG.ORDER_PERIOD : (MODE === 'keep' ? SITE_CONFIG.KEEP_PERIOD : '');
+  if (MODE === 'closed') {
+    timeEl.innerHTML = t('closedTime').replace(/\n/g, '<br>');
+    return;
+  }
+  const period = MODE === 'order' ? SITE_CONFIG.ORDER_PERIOD : SITE_CONFIG.KEEP_PERIOD;
   timeEl.textContent = period || t('updating');
 }
 
 function applyLang() {
   document.documentElement.lang = currentLang;
   document.querySelectorAll('[data-i18n],[data-i18n-keep]').forEach(el => {
-    if (el.disabled) return;   // nút đang xử lý giữ nguyên chữ "Đang xác nhận..."
+    if (el.disabled) return;
     const k = i18nKey(el, 'i18n'); if (k) el.textContent = t(k);
   });
   document.querySelectorAll('[data-i18n-html],[data-i18n-html-keep]').forEach(el => {
@@ -231,8 +231,6 @@ function refreshDetailLang() {
 }
 
 // ---------- GỌI API ----------
-// Trong Apps Script  : google.script.run.apiDispatch(action, payload)
-// Trên GitHub        : fetch tới SITE_CONFIG.API_URL
 const RUNNING_IN_APPS_SCRIPT = (typeof google !== 'undefined' && google.script && google.script.run);
 const API_TIMEOUT_MS = 30000;
 const API_GET_ACTIONS = ['ping', 'getProducts', 'getEvents', 'trackOrderCode'];
@@ -260,7 +258,7 @@ function callApi(action, payload) {
     });
   } else {
     opts.method = 'POST';
-    opts.headers = { 'Content-Type': 'text/plain;charset=utf-8' };   // tránh preflight CORS
+    opts.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
     opts.body = JSON.stringify(payload);
   }
 
@@ -282,11 +280,10 @@ function callApi(action, payload) {
 
 // ---------- KHỞI TẠO ----------
 window.addEventListener('DOMContentLoaded', function () {
-  // Nội dung chỉnh trong content.js (SITE_TEXT) ghi đè lên chuỗi mặc định
   if (typeof SITE_TEXT !== 'undefined') extendI18N(SITE_TEXT);
 
   const modeBox = document.getElementById('modeBox');
-  if (modeBox) modeBox.style.display = IS_STORE_OPEN ? '' : 'none';
+  if (modeBox) modeBox.style.display = '';
   const modeNote = document.getElementById('modeNote');
   if (modeNote) modeNote.style.display = IS_STORE_OPEN ? '' : 'none';
   const trackBtn = document.getElementById('btnTrackOrder');
@@ -294,7 +291,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
   modeInitHooks.forEach(function (fn) { fn(); });
   applyLang();
-  restorePendingOrder();   // khách tải lại trang giữa chừng => mở lại QR + nút xác nhận
+  restorePendingOrder();
 
   callApi('getProducts').then(renderProducts).catch(function (err) {
     console.error(err);
@@ -443,7 +440,6 @@ function updateActionBtnState() {
   const currentOpt = defaultOptions(prod)[selectedOptionIndex];
   const isSoldOut = (parseInt(currentOpt.stock) === 0);
 
-  // Hiện số lượng còn lại khi stock dưới 10 (và chưa hết hàng)
   const stockNotice = document.getElementById('stockNotice');
   const stockNum = parseInt(currentOpt.stock);
   if (IS_STORE_OPEN && stockNum > 0 && stockNum < 10) {
@@ -691,7 +687,7 @@ function updateCartQty(idx, delta) {
 
 function removeFromCart(idx) { cart.splice(idx, 1); updateCartBadge(); renderCart(); }
 
-// ---------- CHỐT ĐƠN: chuyển tới đúng flow theo chế độ ----------
+// ---------- CHỐT ĐƠN ----------
 function submitOrder(e) {
   if (e) e.preventDefault();
   if (MODE === 'order') return submitOrderPO();
@@ -700,15 +696,12 @@ function submitOrder(e) {
 }
 
 function confirmPaymentDone() {
-  // Dùng chế độ lúc khách tạo đơn (phòng khi web đã đổi chế độ trong lúc khách đi chuyển khoản)
   const m = currentTempOrder.mode || MODE;
   if (m === 'order') return confirmPaymentPO();
   if (m === 'keep') return confirmPaymentKeep();
 }
 
-// ---------- ĐƠN ĐANG CHỜ XÁC NHẬN THANH TOÁN (lưu trong trình duyệt) ----------
-// Lưu ngay khi tạo mã QR. Nếu khách chụp QR, sang app ngân hàng rồi quay lại
-// (trang bị tải lại), đơn vẫn còn để bấm "Xác nhận đã thanh toán".
+// ---------- ĐƠN ĐANG CHỜ XÁC NHẬN THANH TOÁN ----------
 const PENDING_KEY = 'tot_pending_order';
 const PENDING_MAX_AGE_MS = 48 * 60 * 60 * 1000;
 
@@ -748,7 +741,6 @@ function fillQrModal(o) {
   openModal('paymentModal');
 }
 
-// Mở lại QR của đơn đang chờ (từ thanh nhắc hoặc tự động sau khi tải lại trang)
 function reopenPendingOrder() {
   const p = loadPendingOrder();
   if (!p) return renderPendingBar();
@@ -771,7 +763,6 @@ function cancelPendingOrder() {
   closeModal('paymentModal');
 }
 
-// Hiện mã QR chuyển khoản (dùng chung cho Order và Keep) và lưu đơn tạm
 function showQrModal(res) {
   currentTempOrder.mode = MODE;
   currentTempOrder.orderId = res.orderId || currentTempOrder.orderId;
