@@ -1,32 +1,14 @@
 // ============================================================
-//  KEEP FES — form pick up, chọn hình thức thanh toán, QR, vé tải về
-//  Chỉ chạy khi MODE === 'keep'. Cần nạp SAU core.js.
-// ============================================================
+//  KEEP FES
 
 extendI18N({
   vi: {
-    keepTitle: 'Thời gian nhận keep',
-    sidebarNoteKeep: '<strong>Lưu ý:</strong> Tụi mình chỉ giải quyết việc thiếu hàng khi bạn kiểm đếm ngay tại quầy, nên các bạn hãy kiểm tra kĩ số lượng trước khi rời đi nha!',
-    pickupTitle: 'Thông tin nhận hàng',
     phKeepFb: 'Link Facebook (*)',
     phPickupName: 'Tên Pick Up (*)',
     selectPickupDate: '-- Chọn Ngày pick up (*) --',
     placeOrder: 'Chốt đơn',
-    payMethodTitle: 'Phương thức thanh toán',
-    payMethodHint: 'Vui lòng chọn hình thức thanh toán bạn muốn sử dụng:',
-    payAtFes: 'Thanh toán tại fes',
-    payTransfer: 'Chuyển khoản luôn',
-    payTitleKeep: 'Mã QR Thanh Toán',
-    paidConfirmKeep: 'Xác nhận đã chuyển khoản',
-    ticketPickupName: 'Tên Pickup: ',
-    ticketPickupDate: ' | Ngày nhận keep: ',
-    ticketTotal: 'TỔNG GIÁ',
-    ticketFooter: 'Cảm ơn bạn đã ủng hộ tụi mình! Hãy lưu lại ảnh này trong trường hợp bạn cần ghi nhớ đơn hàng của bản thân nha! Hẹn gặp lại bạn tại Fes!',
-    ticketSave: 'Lưu vé về máy',
     ticketNote: 'Ghi chú',
     ticketNoItems: 'Không có sản phẩm',
-    ticketPayFes: 'Trả tại Fes',
-    ticketPayTransfer: 'Chuyển khoản trước',
     errKeepEmail: 'Vui lòng nhập Email!',
     errKeepEmailFormat: 'Email không đúng định dạng!',
     errKeepFb: 'Vui lòng nhập Link Facebook!',
@@ -35,28 +17,12 @@ extendI18N({
     errTicket: 'Lỗi khi lưu vé, bạn thử lại xem!'
   },
   en: {
-    keepTitle: 'Pickup Pre-order Period',
-    sidebarNoteKeep: '<strong>Note:</strong> We can only address missing items if you count them right at the booth, so please check the quantity carefully before you leave!',
-    pickupTitle: 'Pickup Information',
     phKeepFb: 'Facebook Link (*)',
     phPickupName: 'Pickup Name (*)',
     selectPickupDate: '-- Select Pickup Date (*) --',
     placeOrder: 'Place Order',
-    payMethodTitle: 'Payment Method',
-    payMethodHint: 'Please select your preferred payment method:',
-    payAtFes: 'Pay at Event',
-    payTransfer: 'Bank Transfer',
-    payTitleKeep: 'Payment QR Code',
-    paidConfirmKeep: 'Confirm Transfer',
-    ticketPickupName: 'Pickup Name: ',
-    ticketPickupDate: ' | Pickup Date: ',
-    ticketTotal: 'TOTAL',
-    ticketFooter: 'Thank you for supporting us! Please save this image in case you need to remember your order! See you at the Fes!',
-    ticketSave: 'Save Ticket',
     ticketNote: 'Note',
     ticketNoItems: 'No items',
-    ticketPayFes: 'Pay at Fes',
-    ticketPayTransfer: 'Bank Transfer',
     errKeepEmail: 'Please enter your Email!',
     errKeepEmailFormat: 'Invalid email address!',
     errKeepFb: 'Please enter your Facebook link!',
@@ -66,13 +32,11 @@ extendI18N({
   }
 });
 
-let keepBusy = false;   // chặn bấm đúp khi đang lưu đơn
+let keepBusy = false;
 
-// Đổ danh sách ngày pick up (lấy từ SITE_CONFIG.KEEP_PICKUP_DATES) vào ô chọn
 modeInitHooks.push(function initKeepUI() {
   const select = document.getElementById('keepPickupDate');
   if (!select) return;
-  // giữ lại option đầu tiên ("-- Chọn Ngày pick up --"), thêm các ngày từ config
   while (select.options.length > 1) select.remove(1);
   (SITE_CONFIG.KEEP_PICKUP_DATES || []).forEach(function (d) {
     const opt = document.createElement('option');
@@ -89,7 +53,7 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
-// ---------- CHỐT ĐƠN: kiểm tra form pick up ----------
+// ---------- CHỐT ĐƠN ----------
 function submitOrderKeep() {
   clearErrors();
 
@@ -287,7 +251,6 @@ function populateTicketBill(data) {
 }
 
 // ---------- LƯU VÉ VỀ MÁY ----------
-// html2canvas chỉ nạp khi khách bấm "Lưu vé" (web Order không cần tải thư viện này)
 function loadHtml2Canvas() {
   if (window.html2canvas) return Promise.resolve();
   return new Promise(function (resolve, reject) {
