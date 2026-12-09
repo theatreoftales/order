@@ -43,7 +43,7 @@ var SITE_TEXT = {
 
     // --- KHI CỬA HÀNG ĐÓNG ---
     closed: 'Tụi mình đang tạm nghỉ rồi. Bạn hãy quay lại sau nha!',
-    closedTime: 'ĐANG TẠM NGHỈ BÁN',   // hiện ở ô thời gian thanh bên khi đóng cửa (\n = xuống dòng)
+    closedTime: 'ĐANG TẠM NGHỈ BÁN',   // hiện ở ô thời gian thanh bên khi đóng cửa
     displayOnly: 'Hàng trưng bày chưa bán',
 
     // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ---
@@ -96,7 +96,7 @@ var SITE_TEXT = {
 
     // --- KHI CỬA HÀNG ĐÓNG ---
     closed: 'We are taking a short break. Please come back later!',
-    closedTime: 'TEMPORARILY\nCLOSED',
+    closedTime: 'TEMPORARILY CLOSED',
     displayOnly: 'Display item, not for sale',
 
     // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ---
