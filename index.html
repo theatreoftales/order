@@ -1150,7 +1150,9 @@
 
     /* XEM HIỆU ỨNG */
     :root { --sw: 20px; --sg: 30%; --sa: 117deg; --pw: 5%; }   /* TÙY CHỈNH HOLO */
-    body[data-mode="closed"] .preorder-time { text-transform: uppercase; }
+    body[data-mode="closed"] .preorder-title { display: none; }
+    body[data-mode="closed"] .preorder-box { background-color: #050c1a; border-color: #050c1a; }
+    body[data-mode="closed"] .preorder-time { color: #fff; font-weight: 800; text-transform: uppercase; }
     .options-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
     .options-title-row .options-title { margin-bottom: 0; }
     .btn-see-effect { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #050c1a; border: 1.5px solid #050c1a; border-radius: 50px; padding: 4px 13px; line-height: 1.3; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; transition: 0.2s; }
