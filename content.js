@@ -24,7 +24,7 @@ var SITE_CONFIG = {
   // ---------- TẶNG CARD
   GACHA_BONUS: { PRODUCT_KEYWORD: 'photocard', OPTION: 'gacha', PER: 10, GIVE: 1 },
 
-  SHOW_TRACKING_WHEN_CLOSED: false
+  SHOW_TRACKING_WHEN_CLOSED: true
 };
 
 var SITE_TEXT = {
