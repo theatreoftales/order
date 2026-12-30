@@ -1,11 +1,10 @@
 // ============================================================
-//  NỘI DUNG + CẤU HÌNH WEB
-// ============================================================
+//  NỘI DUNG + CẤU HÌNH WEB ============================================================
 
 // ------------------------------------------------------------
 //  1. BẬT / TẮT CỬA HÀNG VÀ THỜI GIAN
 // ------------------------------------------------------------
-var TOT_CONTENT_SOURCE = 'content.js (GitHub)';   // chỉ để kiểm tra trong Console xem web đang dùng nội dung từ đâu
+var TOT_CONTENT_SOURCE = 'content.js (GitHub)';
 
 var SITE_CONFIG = {
 
@@ -14,23 +13,21 @@ var SITE_CONFIG = {
 
   // ---------- CHẾ ĐỘ ORDER (pre-order) ----------
   ORDER_OPEN: false,
-  ORDER_PERIOD: "",   // thời gian pre-ord
+  ORDER_PERIOD: "07/10/2026 - 20/10/2026",   // thời gian pre-order hiển thị ở thanh bên
   ORDER_MIN_AMOUNT: 100000,                  // giá trị đơn tối thiểu (VNĐ)
 
   // ---------- CHẾ ĐỘ KEEP FES ----------
-  // true => hiện thời gian nhận keep và flow mua hàng của Keep fes
-  KEEP_OPEN: false,
+  KEEP_OPEN: true,
   KEEP_PERIOD: "",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
   KEEP_PICKUP_DATES: ["Cofi Day 1", "Cofi Day 2"],   // các ngày pick up khách được chọn
 
-  // Khi cả ORDER_OPEN và KEEP_OPEN đều false (đóng cửa):
-  // true => vẫn hiện nút Tra cứu đơn hàng cho khách đã đặt trước đó
+ 
+  // ---------- TẶNG CARD
+  GACHA_BONUS: { PRODUCT_KEYWORD: 'photocard', OPTION: 'gacha', PER: 10, GIVE: 1 },
+
   SHOW_TRACKING_WHEN_CLOSED: false
 };
 
-// ------------------------------------------------------------
-//  2. NỘI DUNG CHỮ HIỂN THỊ
-// ------------------------------------------------------------
 var SITE_TEXT = {
   vi: {
     // --- THANH BÊN (SIDEBAR) ---
@@ -43,10 +40,10 @@ var SITE_TEXT = {
 
     // --- KHI CỬA HÀNG ĐÓNG ---
     closed: 'Tụi mình đang tạm nghỉ rồi. Bạn hãy quay lại sau nha!',
-    closedTime: 'ĐANG TẠM NGHỈ BÁN',   // hiện ở ô thời gian thanh bên khi đóng cửa
+    closedTime: 'ĐANG TẠM\nNGHỈ BÁN',   // hiện ở ô thời gian thanh bên khi đóng cửa (\n = xuống dòng)
     displayOnly: 'Hàng trưng bày chưa bán',
 
-    // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ---
+    // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ({min} = số tiền tối thiểu ở trên) ---
     cartTitle: 'Giỏ hàng của bạn',
     shipTitle: 'Thông tin giao hàng',
     pickupTitle: 'Thông tin nhận hàng',
@@ -62,7 +59,7 @@ var SITE_TEXT = {
     payMethodHint: 'Vui lòng chọn hình thức thanh toán bạn muốn sử dụng:',
     payAtFes: 'Thanh toán tại fes',
     payTransfer: 'Chuyển khoản luôn',
-    pendingHint: 'Đã chuyển khoản xong? Hãy quay lại đây bấm xác nhận. Nếu lỡ thoát trang, đơn vẫn được giữ lại trên máy này.',
+    pendingHint: 'Hãy bấm xác nhận sau khi bạn đã chuyển khoản xong nha!',
 
     // --- SAU KHI BẤM XÁC NHẬN THANH TOÁN (đơn Order) ---
     orderSuccess: 'Đặt hàng thành công!',
@@ -78,6 +75,24 @@ var SITE_TEXT = {
     ticketPayFes: 'Trả tại Fes',
     ticketPayTransfer: 'Chuyển khoản trước',
     ticketSave: 'Lưu vé về máy',
+
+    // --- TẶNG CARD KHI MUA GACHA ({n} = số card, {p} = số đã chọn, {left} = còn lại) ---
+    gachaHint: 'Mua 10 card tặng 1 card (không bao gồm SR và SSR).',
+    bonusTitle: 'Vui lòng chọn card tặng kèm ({left}):',
+    bonusLeft: 'Còn {n} card',
+    bonusDone: 'Đã đủ',
+    bonusChars: 'Nhân vật:',
+    bonusRank: 'Hạng:',
+    bonusAdd: 'Thêm card',
+    bonusChosen: 'Card đã chọn:',
+    bonusNone: 'Chưa chọn card nào',
+    bonusOk: 'Xác nhận',
+    bonusSaved: 'Đã lưu card tặng kèm',
+    bonusIncomplete: 'Vui lòng chọn đủ card tặng kèm cho gacha',
+    bonusCartNeed: 'Cần chọn {n} card tặng kèm (đã chọn {p}/{n})',
+    bonusCartDone: 'Đã chọn đủ {n} card tặng kèm',
+    bonusPick: 'Chọn ngay',
+    bonusEdit: 'Sửa',
 
     // --- TRA CỨU ĐƠN HÀNG ---
     trackBtn: 'Tra cứu đơn hàng',
@@ -96,7 +111,7 @@ var SITE_TEXT = {
 
     // --- KHI CỬA HÀNG ĐÓNG ---
     closed: 'We are taking a short break. Please come back later!',
-    closedTime: 'TEMPORARILY CLOSED',
+    closedTime: 'TEMPORARILY\nCLOSED',
     displayOnly: 'Display item, not for sale',
 
     // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ---
@@ -115,7 +130,7 @@ var SITE_TEXT = {
     payMethodHint: 'Please select your preferred payment method:',
     payAtFes: 'Pay at Event',
     payTransfer: 'Bank Transfer',
-    pendingHint: 'Already paid? Come back here and tap confirm. If you leave the page, your order is kept on this device.',
+    pendingHint: 'Remember to press the Confirm Order button after finishing your payment!',
 
     // --- SAU KHI BẤM XÁC NHẬN THANH TOÁN (đơn Order) ---
     orderSuccess: 'Order placed successfully!',
@@ -131,6 +146,24 @@ var SITE_TEXT = {
     ticketPayFes: 'Pay at Fes',
     ticketPayTransfer: 'Bank Transfer',
     ticketSave: 'Save Ticket',
+
+    // --- FREE CARDS WITH GACHA ---
+    gachaHint: 'Buy 10 cards, get 1 free card (SR and SSR not included).',
+    bonusTitle: 'Please choose your free card(s) ({left}):',
+    bonusLeft: '{n} left',
+    bonusDone: 'all set',
+    bonusChars: 'Character:',
+    bonusRank: 'Rank:',
+    bonusAdd: 'Add card',
+    bonusChosen: 'Chosen cards:',
+    bonusNone: 'No cards chosen yet',
+    bonusOk: 'Confirm',
+    bonusSaved: 'Free cards saved',
+    bonusIncomplete: 'Please choose all your free cards for the gacha',
+    bonusCartNeed: 'Choose {n} free card(s) ({p}/{n} chosen)',
+    bonusCartDone: '{n} free card(s) chosen',
+    bonusPick: 'Choose now',
+    bonusEdit: 'Edit',
 
     // --- TRA CỨU ĐƠN HÀNG ---
     trackBtn: 'Track order',
