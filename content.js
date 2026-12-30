@@ -8,7 +8,6 @@ var TOT_CONTENT_SOURCE = 'content.js (GitHub)';
 
 var SITE_CONFIG = {
 
-  // Link Web App Apps Script (kết thúc bằng /exec). Chỉ web trên GitHub dùng.
   API_URL: "https://script.google.com/macros/s/AKfycbwuVELtAL3DX-Nh42mWUHWyoFKBs2GOzgYB6eR9dhScw-Eqp_w0vA340JRLuoxh0_S8/exec",
 
   // ---------- CHẾ ĐỘ ORDER (pre-order) ----------
@@ -19,7 +18,7 @@ var SITE_CONFIG = {
   // ---------- CHẾ ĐỘ KEEP FES ----------
   KEEP_OPEN: true,
   KEEP_PERIOD: "30/12/2026 - 06/01/2027",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
-  KEEP_PICKUP_DATES: ["Cofi Day 1", "Cofi Day 2"],   // các ngày pick up khách được chọn
+  KEEP_PICKUP_DATES: ["Cofi Hà Nội],   // các ngày pick up khách được chọn
 
  
   // ---------- TẶNG CARD
