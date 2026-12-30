@@ -275,9 +275,9 @@ function efBuildCard(host, eff, fallbackImg) {
 // ---------- CỬA SỔ XEM HIỆU ỨNG ----------
 const efViewer = { groups: [], idx: 0, side: 'front', cleanup: null, fallbackImg: '' };
 
-function openEffectViewer() {
-  const prod = productsData[currentSelectedProdIdx];
-  const list = currentOptionEffects();
+function openEffectViewer(list, startRank, prodRef) {
+  const prod = prodRef || productsData[currentSelectedProdIdx];
+  if (!Array.isArray(list)) list = currentOptionEffects();
   if (!prod || !list.length) return;
 
   efViewer.groups = EF_RANK_ORDER
@@ -296,7 +296,8 @@ function openEffectViewer() {
     tabs.style.display = 'none';
   }
 
-  efShowRank(0);
+  const startIdx = Math.max(0, efViewer.groups.findIndex(function (g) { return g.rank === startRank; }));
+  efShowRank(startIdx);
   openModal('effectModal');
 }
 
