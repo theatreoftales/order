@@ -197,7 +197,7 @@ function populateTicketBill(data) {
         const prodName = (currentLang === 'en' && item.nameEn) ? item.nameEn : (item.name || '');
         if (!groupedItems[prodName]) groupedItems[prodName] = [];
         groupedItems[prodName].push({
-          option: optLabel(item.option || 'Mặc định'),
+          option: optLabel(item.option || 'Mặc định') + (item.bonusText ? ' ' + item.bonusText : ''),
           qty: item.quantity || 1,
           price: item.price || 0
         });
