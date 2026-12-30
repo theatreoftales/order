@@ -156,7 +156,7 @@ function t(key, vars) {
   let s = (I18N[currentLang] && I18N[currentLang][key]);
   if (s === undefined) s = I18N.vi[key];
   if (s === undefined) s = key;
-  if (vars) Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
+  if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
   return s;
 }
 function fmt(n) { n = Number(n) || 0; return currentLang === 'en' ? n.toLocaleString('en-US') : n.toLocaleString(); }
@@ -466,6 +466,7 @@ function updateActionBtnState() {
     qtyInput.value = 1;
     actionContainer.innerHTML = `<button class="btn btn-success btn-add-cart" onclick="addCurrentOptionToCart()">${t('addToCart')}</button>`;
   }
+  if (typeof gachaUpdateHint === 'function') gachaUpdateHint();
 }
 
 function changeQty(delta) {
@@ -500,12 +501,14 @@ function addCurrentOptionToCart() {
 
   if (currentCartQty + qty > maxStock) return showToast(t('onlyLeft', { n: maxStock }));
 
+  let item = existing;
   if (existing) existing.quantity += qty;
-  else cart.push({ key: cartKey, name: prod.name, nameEn: prod.nameEn, option: opt.optionName, price: opt.price, quantity: qty, stock: maxStock });
+  else { item = { key: cartKey, name: prod.name, nameEn: prod.nameEn, option: opt.optionName, price: opt.price, quantity: qty, stock: maxStock, bonus: {} }; cart.push(item); }
 
   updateCartBadge();
   showToast(t('added', { n: qty }));
   input.value = 1;
+  if (typeof gachaAfterChange === 'function') gachaAfterChange(item);
 }
 
 function switchMainImg(url, el) {
@@ -673,7 +676,7 @@ function renderCart() {
         <button onclick="removeFromCart(${idx})" class="btn-remove-item">
           <i class="fas fa-trash"></i>
         </button>
-      </div>`;
+      </div>${typeof gachaCartHtml === 'function' ? gachaCartHtml(item, idx) : ''}`;
   }).join('');
   document.getElementById('totalPrice').innerText = t('total') + ' ' + money(total);
 }
@@ -682,6 +685,7 @@ function updateCartQty(idx, delta) {
   if (delta > 0 && cart[idx].quantity + delta > cart[idx].stock) return showToast(t('onlyLeftShort', { n: cart[idx].stock }));
   cart[idx].quantity += delta;
   if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+  else if (typeof gachaAfterChange === 'function') gachaAfterChange(cart[idx]);
   updateCartBadge(); renderCart();
 }
 
@@ -690,6 +694,7 @@ function removeFromCart(idx) { cart.splice(idx, 1); updateCartBadge(); renderCar
 // ---------- CHỐT ĐƠN ----------
 function submitOrder(e) {
   if (e) e.preventDefault();
+  if (typeof gachaValidateCart === 'function' && !gachaValidateCart()) return;
   if (MODE === 'order') return submitOrderPO();
   if (MODE === 'keep') return submitOrderKeep();
   showToast(t('displayOnly'));
