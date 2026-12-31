@@ -17,7 +17,7 @@ var SITE_CONFIG = {
 
   // ---------- CHẾ ĐỘ KEEP FES ----------
   KEEP_OPEN: true,
-  KEEP_PERIOD: "",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
+  KEEP_PERIOD: "30/12/2026 - 06/01/2027",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
   KEEP_PICKUP_DATES: ["Cofi Hà Nội"], 
 
   // Khi cả ORDER_OPEN và KEEP_OPEN đều false (đóng cửa):
