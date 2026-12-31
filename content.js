@@ -1,18 +1,15 @@
 // ============================================================
-//  NỘI DUNG + CẤU HÌNH WEB THEATRE OF TALES  ============================================================
+//  NỘI DUNG + CẤU HÌNH WEB ============================================================
 
 // ------------------------------------------------------------
 //  1. BẬT / TẮT CỬA HÀNG VÀ THỜI GIAN
 // ------------------------------------------------------------
-var TOT_CONTENT_SOURCE = 'content.js (GitHub)';   // chỉ để kiểm tra trong Console xem web đang dùng nội dung từ đâu
-
+var TOT_CONTENT_SOURCE = 'content.js (GitHub)';   
 var SITE_CONFIG = {
 
-  // Link Web App Apps Script (kết thúc bằng /exec). Chỉ web trên GitHub dùng.
   API_URL: "https://script.google.com/macros/s/AKfycbwuVELtAL3DX-Nh42mWUHWyoFKBs2GOzgYB6eR9dhScw-Eqp_w0vA340JRLuoxh0_S8/exec",
 
   // ---------- CHẾ ĐỘ ORDER (pre-order) ----------
-  // true => hiện thời gian order, nút tra cứu đơn hàng và flow mua hàng của Order
   ORDER_OPEN: false,
   ORDER_PERIOD: "07/10/2026 - 20/10/2026",   // thời gian pre-order hiển thị ở thanh bên
   ORDER_MIN_AMOUNT: 100000,                  // giá trị đơn tối thiểu (VNĐ)
@@ -20,19 +17,14 @@ var SITE_CONFIG = {
   // ---------- CHẾ ĐỘ KEEP FES ----------
   // true => hiện thời gian nhận keep và flow mua hàng của Keep fes
   KEEP_OPEN: true,
-  KEEP_PERIOD: "30/12/2026 - 06/01/2027",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
+  KEEP_PERIOD: "30/12/2026 - 06/01/2027",                         
   KEEP_PICKUP_DATES: ["Cofi Hà Nội", "Cofi Hà Nội"],   // các ngày pick up khách được chọn
   GACHA_BONUS: { PRODUCT_KEYWORD: 'photocard', OPTION: 'gacha', PER: 10, GIVE: 1 },
 
   SHOW_TRACKING_WHEN_CLOSED: false
 };
-// Chỉ bật MỘT chế độ tại một thời điểm. Lỡ bật cả hai thì web ưu tiên Order.
-
 // ------------------------------------------------------------
-//  2. NỘI DUNG CHỮ HIỂN THỊ (vi = tiếng Việt, en = tiếng Anh)
-//  Có thể dùng thẻ HTML đơn giản như <b>đậm</b>, <strong>, <br>.
-//  Muốn sửa chữ khác chưa có ở đây: thêm đúng tên khoá vào cả vi và en.
-// ------------------------------------------------------------
+//  2. NỘI DUNG CHỮ HIỂN THỊ (vi = tiếng Việt, en = tiếng Anh) ------------------------------------------------------------
 var SITE_TEXT = {
   vi: {
     // --- THANH BÊN (SIDEBAR) ---
@@ -45,7 +37,7 @@ var SITE_TEXT = {
 
     // --- KHI CỬA HÀNG ĐÓNG ---
     closed: 'Tụi mình đang tạm nghỉ rồi. Bạn hãy quay lại sau nha!',
-    closedTime: 'ĐANG TẠM\nNGHỈ BÁN',   // hiện ở ô thời gian thanh bên khi đóng cửa (\n = xuống dòng)
+    closedTime: 'ĐANG TẠM NGHỈ BÁN', 
     displayOnly: 'Hàng trưng bày chưa bán',
 
     // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ({min} = số tiền tối thiểu ở trên) ---
@@ -64,7 +56,7 @@ var SITE_TEXT = {
     payMethodHint: 'Vui lòng chọn hình thức thanh toán bạn muốn sử dụng:',
     payAtFes: 'Thanh toán tại fes',
     payTransfer: 'Chuyển khoản luôn',
-    pendingHint: 'Đã chuyển khoản xong? Hãy quay lại đây bấm xác nhận. Nếu lỡ thoát trang, đơn vẫn được giữ lại trên máy này.',
+    pendingHint: 'Nhớ quay lại bấm nút xác nhận đơn hàng sau khi chuyển khoản xong nha!',
 
     // --- SAU KHI BẤM XÁC NHẬN THANH TOÁN (đơn Order) ---
     orderSuccess: 'Đặt hàng thành công!',
@@ -84,8 +76,8 @@ var SITE_TEXT = {
     // --- TẶNG CARD KHI MUA GACHA ({n} = số card, {p} = số đã chọn, {left} = còn lại) ---
     gachaHint: 'Mua 10 card tặng 1 card (không bao gồm SR và SSR).',
     bonusTitle: 'Vui lòng chọn card tặng kèm ({left}):',
-    bonusLeft: 'còn {n} card',
-    bonusDone: 'đã đủ',
+    bonusLeft: 'Còn {n} card',
+    bonusDone: 'Đã đủ',
     bonusChars: 'Nhân vật:',
     bonusRank: 'Hạng:',
     bonusAdd: 'Thêm card',
@@ -116,7 +108,7 @@ var SITE_TEXT = {
 
     // --- KHI CỬA HÀNG ĐÓNG ---
     closed: 'We are taking a short break. Please come back later!',
-    closedTime: 'TEMPORARILY\nCLOSED',
+    closedTime: 'TEMPORARILY CLOSED',
     displayOnly: 'Display item, not for sale',
 
     // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ({min} = số tiền tối thiểu ở trên) ---
@@ -135,7 +127,7 @@ var SITE_TEXT = {
     payMethodHint: 'Please select your preferred payment method:',
     payAtFes: 'Pay at Event',
     payTransfer: 'Bank Transfer',
-    pendingHint: 'Already paid? Come back here and tap confirm. If you leave the page, your order is kept on this device.',
+    pendingHint: 'Remember to press the Confirm order button after finishing your payment!',
 
     // --- SAU KHI BẤM XÁC NHẬN THANH TOÁN (đơn Order) ---
     orderSuccess: 'Order placed successfully!',
