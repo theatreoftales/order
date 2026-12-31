@@ -1150,9 +1150,7 @@
 
     /* XEM HIỆU ỨNG */
     :root { --sw: 20px; --sg: 30%; --sa: 117deg; --pw: 5%; }   /* TÙY CHỈNH HOLO */
-    body[data-mode="closed"] .preorder-title { display: none; }
-    body[data-mode="closed"] .preorder-box { background-color: #050c1a; border-color: #050c1a; }
-    body[data-mode="closed"] .preorder-time { color: #fff; font-weight: 800; text-transform: uppercase; }
+    body[data-mode="closed"] .preorder-time { text-transform: uppercase; }
     .options-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
     .options-title-row .options-title { margin-bottom: 0; }
     .btn-see-effect { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #050c1a; border: 1.5px solid #050c1a; border-radius: 50px; padding: 4px 13px; line-height: 1.3; font-weight: 700; font-size: 13.5px; cursor: pointer; font-family: inherit; transition: 0.2s; }
@@ -1232,6 +1230,27 @@
     .ef-shards svg { width: 100%; height: 100%; display: block; }
     .ef-k-mirror .ef-glare { mix-blend-mode: overlay; opacity: calc(var(--o, 0) * .5); background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.5), transparent 55%); }
     @media (prefers-reduced-motion: reduce) { .ef-art { --tilt: 0 !important; } }
+  
+    /* TẶNG CARD KHI MUA GACHA */
+    .gacha-hint { display: none; font-size: 13.5px; font-weight: 600; color: #6b0a0a; margin: -5px 0 15px; }
+    .gacha-hint.show { display: block; }
+    .bonus-box { margin: -2px 0 10px; padding: 9px 12px; border: 1.5px dashed #dcd6d1; border-radius: 8px; background: #e8e3e0; font-size: 13.5px; }
+    .bonus-box.need { border-color: #a8322d; }
+    .bonus-box.need .bonus-st { color: #a8322d; font-weight: 700; }
+    .bonus-box.done .bonus-st { color: #1f7a4d; font-weight: 700; }
+    .bonus-link { background: none; border: none; color: #050c1a; text-decoration: underline; font-weight: 700; cursor: pointer; padding: 0; font-family: inherit; font-size: 13.5px; }
+    .bonus-note { margin-top: 5px; font-size: 12.5px; color: #333; word-break: break-word; }
+    .bp-modal { max-width: 420px; }
+    .bp-bar { height: 8px; background: #e8e3e0; border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+    .bp-bar i { display: block; height: 100%; width: 0; background: #1f7a4d; transition: width .2s; }
+    .bp-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .bp-row .options-title { margin-bottom: 0; }
+    .bp-add { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+    .bp-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 34px; margin-top: 8px; }
+    .bp-none { color: #6c6762; font-size: 13.5px; }
+    .bp-chip { display: inline-flex; align-items: center; gap: 6px; background: #e8e3e0; border-radius: 50px; padding: 5px 6px 5px 12px; font-weight: 700; font-size: 13.5px; }
+    .bp-chip button { border: none; background: #dcd6d1; color: #050c1a; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 12px; line-height: 1; }
+    .option-pill-btn:disabled { opacity: .35; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -1330,6 +1349,7 @@
             <div id="detailOptionList" class="options-grid"></div>
 
             <div id="stockNotice" class="stock-notice"></div>
+            <div id="gachaHint" class="gacha-hint"></div>
 
             <div class="action-row">
                 <div class="qty-control">
@@ -1522,6 +1542,24 @@
 </div>
 
 <!-- MODAL XEM HIỆU ỨNG -->
+<div class="modal-overlay" id="bonusModal">
+  <div class="modal-content bp-modal">
+    <h3 id="bpTitle" style="margin:0 0 10px;color:#050c1a;"></h3>
+    <div class="bp-bar"><i id="bpBar"></i></div>
+    <div class="bp-row"><div class="options-title" data-i18n="bonusChars">Nhân vật:</div><button type="button" id="bpSee" class="btn-see-effect" style="display:none;" data-i18n="seeEffect">Xem hiệu ứng</button></div>
+    <div class="options-grid" id="bpChars"></div>
+    <div class="options-title" data-i18n="bonusRank">Hạng:</div>
+    <div class="options-grid" id="bpRanks"></div>
+    <div class="bp-add">
+      <div class="qty-control"><button type="button" class="qty-btn" id="bpMinus">-</button><input type="text" class="qty-input" id="bpQty" value="1" readonly><button type="button" class="qty-btn" id="bpPlus">+</button></div>
+      <button type="button" class="btn btn-brand" id="bpAdd" style="flex:1;" data-i18n="bonusAdd">Thêm card</button>
+    </div>
+    <div class="options-title" style="margin-top:16px;" data-i18n="bonusChosen">Card đã chọn:</div>
+    <div class="bp-list" id="bpList"></div>
+    <button type="button" class="btn btn-success" id="bpOk" style="width:100%;padding:12px;margin-top:16px;" data-i18n="bonusOk">Xác nhận</button>
+  </div>
+</div>
+
 <div class="modal-overlay ef-overlay" id="effectModal" onclick="if(event.target===this)closeEffectViewer()">
   <button class="ef-close" onclick="closeEffectViewer()" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <div class="ef-modal" onclick="if(event.target===this)closeEffectViewer()">
@@ -1538,6 +1576,7 @@
 <!-- CONTENT_LOADER_END -->
 <script src="core.js"></script>
 <script src="effects.js"></script>
+<script src="gacha.js"></script>
 <script src="order.js"></script>
 <script src="keep.js"></script>
 </body>
