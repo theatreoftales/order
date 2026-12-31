@@ -11,12 +11,12 @@ var SITE_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbwuVELtAL3DX-Nh42mWUHWyoFKBs2GOzgYB6eR9dhScw-Eqp_w0vA340JRLuoxh0_S8/exec",
 
   // ---------- CHẾ ĐỘ ORDER (pre-order) ----------
-  ORDER_OPEN: true,
+  ORDER_OPEN: false,
   ORDER_PERIOD: "07/10/2026 - 20/10/2026",   // thời gian pre-order hiển thị ở thanh bên
   ORDER_MIN_AMOUNT: 100000,                  // giá trị đơn tối thiểu (VNĐ)
 
   // ---------- CHẾ ĐỘ KEEP FES ----------
-  KEEP_OPEN: false,
+  KEEP_OPEN: true,
   KEEP_PERIOD: "30/12/2026 - 06/01/2027",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
   KEEP_PICKUP_DATES: ["Cofi Hà Nội],   // các ngày pick up khách được chọn
 
