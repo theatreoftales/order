@@ -1,5 +1,5 @@
 // ============================================================
-//  GACHA
+//  GACHA — TẶNG CARD KHI MUA GACHA
 // ============================================================
 
 function gachaCfg() { return (typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.GACHA_BONUS) || null; }
