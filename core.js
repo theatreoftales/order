@@ -230,6 +230,24 @@ function refreshDetailLang() {
   if (keep && !q.disabled) q.value = keep;
 }
 
+// ---------- CHẨN ĐOÁN (thêm ?debug vào cuối link trang) ----------
+function totDebugInfo() {
+  function show() {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;background:rgba(0,0,0,.85);color:#fff;font:12px/1.5 monospace;padding:8px 10px;border-radius:8px;max-width:92%;white-space:pre-wrap;word-break:break-all';
+    d.textContent = 'NGUỒN NỘI DUNG: ' + TOT_CONTENT_SOURCE + '\nCHẾ ĐỘ: ' + MODE +
+      '\nORDER_OPEN=' + SITE_CONFIG.ORDER_OPEN + '  KEEP_OPEN=' + SITE_CONFIG.KEEP_OPEN +
+      '\nGACHA_BONUS=' + (SITE_CONFIG.GACHA_BONUS ? 'có' : 'không') + '  SITE_TEXT=' + (typeof SITE_TEXT !== 'undefined' ? 'có' : 'không') +
+      '\nCHẠY TRONG: ' + (RUNNING_IN_APPS_SCRIPT ? 'Apps Script' : 'GitHub');
+    document.body.appendChild(d);
+  }
+  if (RUNNING_IN_APPS_SCRIPT && google.script.url && google.script.url.getLocation) {
+    google.script.url.getLocation(function (loc) { if (loc && loc.parameter && loc.parameter.debug !== undefined) show(); });
+  } else if (/[?&]debug\b/.test(location.search)) {
+    show();
+  }
+}
+
 // ---------- GỌI API ----------
 const RUNNING_IN_APPS_SCRIPT = (typeof google !== 'undefined' && google.script && google.script.run);
 const API_TIMEOUT_MS = 30000;
@@ -291,6 +309,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
   modeInitHooks.forEach(function (fn) { fn(); });
   applyLang();
+  totDebugInfo();
   restorePendingOrder();
 
   callApi('getProducts').then(renderProducts).catch(function (err) {
