@@ -1,33 +1,49 @@
 // ============================================================
-//  NỘI DUNG + CẤU HÌNH WEB THEATRE OF TALES  ============================================================
+//  NỘI DUNG + CẤU HÌNH WEB THEATRE OF TALES  (file duy nhất cần sửa)
+//  - Sửa file này trên GitHub là web GitHub và web Apps Script đều đổi theo,
+//    KHÔNG cần tạo phiên bản (deployment) mới bên Apps Script.
+//  - Sau khi lưu (commit) khoảng 1-2 phút là khách thấy nội dung mới.
+//  - Lưu ý: giữ đúng dấu phẩy, dấu ngoặc kép / nháy đơn. Nếu gõ sai, web tự đóng cửa hàng cho an toàn.
+// ============================================================
 
 // ------------------------------------------------------------
 //  1. BẬT / TẮT CỬA HÀNG VÀ THỜI GIAN
 // ------------------------------------------------------------
-var TOT_CONTENT_SOURCE = 'content.js (GitHub)';  
+var TOT_CONTENT_SOURCE = 'content.js (GitHub)';   // chỉ để kiểm tra trong Console xem web đang dùng nội dung từ đâu
 
 var SITE_CONFIG = {
 
+  // Link Web App Apps Script (kết thúc bằng /exec). Chỉ web trên GitHub dùng.
   API_URL: "https://script.google.com/macros/s/AKfycbwuVELtAL3DX-Nh42mWUHWyoFKBs2GOzgYB6eR9dhScw-Eqp_w0vA340JRLuoxh0_S8/exec",
 
   // ---------- CHẾ ĐỘ ORDER (pre-order) ----------
+  // true => hiện thời gian order, nút tra cứu đơn hàng và flow mua hàng của Order
   ORDER_OPEN: false,
   ORDER_PERIOD: "07/10/2026 - 20/10/2026",   // thời gian pre-order hiển thị ở thanh bên
   ORDER_MIN_AMOUNT: 100000,                  // giá trị đơn tối thiểu (VNĐ)
 
   // ---------- CHẾ ĐỘ KEEP FES ----------
-  KEEP_OPEN: true,
+  // true => hiện thời gian nhận keep và flow mua hàng của Keep fes
+  KEEP_OPEN: false,
   KEEP_PERIOD: "30/12/2026 - 06/01/2027",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
-  KEEP_PICKUP_DATES: ["Cofi Hà Nội", "Cofi Hà Nội"], 
+  KEEP_PICKUP_DATES: ["Cofi Hà Nội", "Cofi Hà Nội"],   // các ngày pick up khách được chọn
 
   // Khi cả ORDER_OPEN và KEEP_OPEN đều false (đóng cửa):
   // true => vẫn hiện nút Tra cứu đơn hàng cho khách đã đặt trước đó
   // ---------- TẶNG CARD KHI MUA GACHA ----------
+  // Sản phẩm có tên chứa PRODUCT_KEYWORD và lựa chọn tên OPTION: mua PER tặng GIVE card tự chọn (làm tròn xuống).
+  // Danh sách card được chọn lấy từ tab "Hiệu Ứng" (chỉ card có hạng R hoặc SP). Đặt GACHA_BONUS: null để tắt.
   GACHA_BONUS: { PRODUCT_KEYWORD: 'photocard', OPTION: 'gacha', PER: 10, GIVE: 1 },
 
   SHOW_TRACKING_WHEN_CLOSED: false
-}; ------------------------------------------------------------
-//  2. NỘI DUNG CHỮ HIỂN THỊ ------------------------------------------------------------
+};
+// Chỉ bật MỘT chế độ tại một thời điểm. Lỡ bật cả hai thì web ưu tiên Order.
+
+// ------------------------------------------------------------
+//  2. NỘI DUNG CHỮ HIỂN THỊ (vi = tiếng Việt, en = tiếng Anh)
+//  Có thể dùng thẻ HTML đơn giản như <b>đậm</b>, <strong>, <br>.
+//  Muốn sửa chữ khác chưa có ở đây: thêm đúng tên khoá vào cả vi và en.
+// ------------------------------------------------------------
 var SITE_TEXT = {
   vi: {
     // --- THANH BÊN (SIDEBAR) ---
