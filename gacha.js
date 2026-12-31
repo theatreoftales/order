@@ -13,7 +13,7 @@ function gachaProductOk(name) {
 }
 function isGachaOption(prodName, optName) {
   const c = gachaCfg();
-  return !!c && gachaProductOk(prodName) && String(optName || '').trim().toLowerCase() === String(c.OPTION || '').toLowerCase();
+  return !!c && gachaProductOk(prodName) && String(optName || '').toLowerCase().indexOf(String(c.OPTION || '').toLowerCase()) > -1;
 }
 function isGachaItem(item) { return !!item && isGachaOption(item.name, item.option); }
 
@@ -208,4 +208,8 @@ modeInitHooks.push(function initGachaPicker() {
   });
   q('bpOk').addEventListener('click', function () { closeBonusPicker(true); });
   q('bonusModal').addEventListener('click', function (e) { if (e.target === this) closeBonusPicker(false); });
+});
+
+modeInitHooks.push(function checkGachaConfig() {
+  if (!gachaCfg()) console.warn('[TOT] Chưa có GACHA_BONUS trong content.js nên tính năng tặng card đang tắt.');
 });
