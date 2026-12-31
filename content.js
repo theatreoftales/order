@@ -1,10 +1,5 @@
 // ============================================================
-//  NỘI DUNG + CẤU HÌNH WEB THEATRE OF TALES  (file duy nhất cần sửa)
-//  - Sửa file này trên GitHub là web GitHub và web Apps Script đều đổi theo,
-//    KHÔNG cần tạo phiên bản (deployment) mới bên Apps Script.
-//  - Sau khi lưu (commit) khoảng 1-2 phút là khách thấy nội dung mới.
-//  - Lưu ý: giữ đúng dấu phẩy, dấu ngoặc kép / nháy đơn. Nếu gõ sai, web tự đóng cửa hàng cho an toàn.
-// ============================================================
+//  NỘI DUNG + CẤU HÌNH WEB THEATRE OF TALES  ============================================================
 
 // ------------------------------------------------------------
 //  1. BẬT / TẮT CỬA HÀNG VÀ THỜI GIAN
@@ -24,15 +19,9 @@ var SITE_CONFIG = {
 
   // ---------- CHẾ ĐỘ KEEP FES ----------
   // true => hiện thời gian nhận keep và flow mua hàng của Keep fes
-  KEEP_OPEN: false,
+  KEEP_OPEN: true,
   KEEP_PERIOD: "30/12/2026 - 06/01/2027",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
   KEEP_PICKUP_DATES: ["Cofi Hà Nội", "Cofi Hà Nội"],   // các ngày pick up khách được chọn
-
-  // Khi cả ORDER_OPEN và KEEP_OPEN đều false (đóng cửa):
-  // true => vẫn hiện nút Tra cứu đơn hàng cho khách đã đặt trước đó
-  // ---------- TẶNG CARD KHI MUA GACHA ----------
-  // Sản phẩm có tên chứa PRODUCT_KEYWORD và lựa chọn tên OPTION: mua PER tặng GIVE card tự chọn (làm tròn xuống).
-  // Danh sách card được chọn lấy từ tab "Hiệu Ứng" (chỉ card có hạng R hoặc SP). Đặt GACHA_BONUS: null để tắt.
   GACHA_BONUS: { PRODUCT_KEYWORD: 'photocard', OPTION: 'gacha', PER: 10, GIVE: 1 },
 
   SHOW_TRACKING_WHEN_CLOSED: false
