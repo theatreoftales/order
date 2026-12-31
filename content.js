@@ -1,10 +1,10 @@
 // ============================================================
-//  NỘI DUNG + CẤU HÌNH WEB ============================================================
+//  NỘI DUNG + CẤU HÌNH WEB THEATRE OF TALES  ============================================================
 
 // ------------------------------------------------------------
 //  1. BẬT / TẮT CỬA HÀNG VÀ THỜI GIAN
 // ------------------------------------------------------------
-var TOT_CONTENT_SOURCE = 'content.js (GitHub)';
+var TOT_CONTENT_SOURCE = 'content.js (GitHub)';  
 
 var SITE_CONFIG = {
 
@@ -17,16 +17,17 @@ var SITE_CONFIG = {
 
   // ---------- CHẾ ĐỘ KEEP FES ----------
   KEEP_OPEN: true,
-  KEEP_PERIOD: "30/12/2026 - 06/01/2027",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
-  KEEP_PICKUP_DATES: ["Cofi Hà Nội],   // các ngày pick up khách được chọn
+  KEEP_PERIOD: "",                           // thời gian nhận keep ("" = hiện "Đang cập nhật")
+  KEEP_PICKUP_DATES: ["Cofi Hà Nội"], 
 
- 
-  // ---------- TẶNG CARD
+  // Khi cả ORDER_OPEN và KEEP_OPEN đều false (đóng cửa):
+  // true => vẫn hiện nút Tra cứu đơn hàng cho khách đã đặt trước đó
+  // ---------- TẶNG CARD KHI MUA GACHA ----------
   GACHA_BONUS: { PRODUCT_KEYWORD: 'photocard', OPTION: 'gacha', PER: 10, GIVE: 1 },
 
-  SHOW_TRACKING_WHEN_CLOSED: true
-};
-
+  SHOW_TRACKING_WHEN_CLOSED: false
+}; ------------------------------------------------------------
+//  2. NỘI DUNG CHỮ HIỂN THỊ ------------------------------------------------------------
 var SITE_TEXT = {
   vi: {
     // --- THANH BÊN (SIDEBAR) ---
@@ -58,7 +59,7 @@ var SITE_TEXT = {
     payMethodHint: 'Vui lòng chọn hình thức thanh toán bạn muốn sử dụng:',
     payAtFes: 'Thanh toán tại fes',
     payTransfer: 'Chuyển khoản luôn',
-    pendingHint: 'Hãy bấm xác nhận sau khi bạn đã chuyển khoản xong nha!',
+    pendingHint: 'Đã chuyển khoản xong? Hãy quay lại đây bấm xác nhận. Nếu lỡ thoát trang, đơn vẫn được giữ lại trên máy này.',
 
     // --- SAU KHI BẤM XÁC NHẬN THANH TOÁN (đơn Order) ---
     orderSuccess: 'Đặt hàng thành công!',
@@ -78,8 +79,8 @@ var SITE_TEXT = {
     // --- TẶNG CARD KHI MUA GACHA ({n} = số card, {p} = số đã chọn, {left} = còn lại) ---
     gachaHint: 'Mua 10 card tặng 1 card (không bao gồm SR và SSR).',
     bonusTitle: 'Vui lòng chọn card tặng kèm ({left}):',
-    bonusLeft: 'Còn {n} card',
-    bonusDone: 'Đã đủ',
+    bonusLeft: 'còn {n} card',
+    bonusDone: 'đã đủ',
     bonusChars: 'Nhân vật:',
     bonusRank: 'Hạng:',
     bonusAdd: 'Thêm card',
@@ -113,7 +114,7 @@ var SITE_TEXT = {
     closedTime: 'TEMPORARILY\nCLOSED',
     displayOnly: 'Display item, not for sale',
 
-    // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ---
+    // --- GIỎ HÀNG VÀ QUY ĐỊNH ĐƠN ({min} = số tiền tối thiểu ở trên) ---
     cartTitle: 'Your cart',
     shipTitle: 'Shipping information',
     pickupTitle: 'Pickup Information',
@@ -129,7 +130,7 @@ var SITE_TEXT = {
     payMethodHint: 'Please select your preferred payment method:',
     payAtFes: 'Pay at Event',
     payTransfer: 'Bank Transfer',
-    pendingHint: 'Remember to press the Confirm Order button after finishing your payment!',
+    pendingHint: 'Already paid? Come back here and tap confirm. If you leave the page, your order is kept on this device.',
 
     // --- SAU KHI BẤM XÁC NHẬN THANH TOÁN (đơn Order) ---
     orderSuccess: 'Order placed successfully!',
